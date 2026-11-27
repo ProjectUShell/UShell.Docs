@@ -164,3 +164,9 @@ Always inspect fault before using return. HTTP non-2xx is a transport/authentica
 - Existing U-Shell module API remains compatible; additional module features need not be part of this core.
 
 No adapter, test suite or released protocol is claimed to exist yet.
+
+### ALPHA adoption and compatibility discipline
+
+A draft contract is not evidence of implemented behavior. Verify the actual host adapter and supported capabilities before using them. Missing infrastructure or optional capabilities should not block independent application development where a safe standalone fallback is possible; record integration TODOs rather than inventing competing APIs. Denial, incompatibility and operational failure remain distinct from absence.
+
+ALPHA does not permit arbitrary changes: ask the user explicitly before extending the contract. Prefer additive changes; identify affected known hosts and clients, assess compatibility, and document any breaking change and its migration/versioning implications. Follow only references relevant to the actual concern, respecting existing mandatory skill rules. Do not implement every optional capability merely because it exists; choose the smallest useful integration.
