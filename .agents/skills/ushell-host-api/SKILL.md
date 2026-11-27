@@ -24,6 +24,11 @@ application. The embedding host needs to:
 
 All of this goes through **one** documented, versioned API instead of ad-hoc globals.
 
+
+### Boundary to the general host contract
+
+For general web application-to-host communication, load the [technology-independent UJMW host contract](https://github.com/ProjectUShell/UShell.Docs/blob/master/.agents/skills/ushell-host-contract/SKILL.md). It requires UJMW wrappers even for in-memory transport. This existing shell-specific API may evolve into a superset; do not assume that direct JavaScript calls satisfy the general contract. Preserve existing behavior until migration is explicitly planned.
+
 ## 2. Shape (target, names not final)
 
 ```text
