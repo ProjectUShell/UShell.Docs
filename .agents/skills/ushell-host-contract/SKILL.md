@@ -33,6 +33,15 @@ Normative: [UJMW](https://github.com/SmartStandards/UnifiedJsonMessageWrapper/bl
 
 This section concretizes the open contract work above as a proposal. It is intentionally small, not an exhaustive U-Shell API. Names and signatures are provisional until reviewed and implemented. No U-Shell runtime dependency.
 
+### Design guardrails — smallest useful common denominator
+
+- **Inspiration, not dependency.** Existing patterns in U-Shell, Universal BFF and PortfolioDescription may inspire naming and semantics. Never require their concrete models, portfolio structures, module concepts, runtime types or implementation technologies in this generic contract. Shell-specific functionality belongs in the shell-specific API or a separately owned extension.
+- **Bread-and-butter concerns only.** Define the smallest useful common denominator for each independently scoped concern (identity, authentication, endpoint resolution, settings, lifecycle). Do not turn the host contract into an all-in-one application framework, business API or Universal BFF replacement.
+- **Optional by default.** Keep the mandatory core minimal. Applications must be able to detect an absent host and unavailable optional capabilities and use an appropriate standalone alternative where feasible (e.g. local settings, configured endpoint, anonymous identity or application-owned login). If no safe fallback exists, disable the affected feature or report the limitation. Absence is not the same as denial, incompatibility or an operational failure: never bypass authorization or silently switch data stores after a hosted failure.
+- **Prefer atomic operations and parameters.** Prefer focused methods with a small number of explicit scalar parameters and simple, narrowly scoped DTOs where needed. Avoid large configuration/request bags, composite orchestration methods, speculative options and unrelated concerns bundled into a single call. Do not sacrifice coherent atomic updates or security merely to minimize parameter count.
+- **Extend only on demonstrated need.** Before adding a capability, method or field, check whether existing operations suffice, whether the concern is generic across hosts, and whether it belongs in another domain's contract. Ask the user explicitly for permission to extend this ALPHA contract; document intentional simplifications. Do not copy a richer U-Shell or Universal BFF interface wholesale.
+- These guardrails govern subsequent revisions of the ALPHA draft below. Optional features may evolve independently; consumers should depend only on the capabilities they actually use.
+
 ### 1. Discovery and transport bootstrap
 
 The host makes a transport adapter available before SPA initialization. Proposed browser binding: `globalThis.appHost` with the following minimal structural TypeScript interface (not an npm dependency):
