@@ -8,7 +8,12 @@ description: Layer requirements for UShell.CommonComponents.JS (npm ushell-commo
 Implementation repository: `UShell.CommonComponents.JS`, published as npm
 `ushell-common-components`. Consumed by ReactFrontend and by module bundles.
 
-Snapshot for status blocks: 2026-10-19, CommonComponents.JS `47f1629`.
+Snapshot for status blocks: 2026-10-19, CommonComponents.JS `47f1629`; EntityTable, state
+and settings findings 2026-11-06, CommonComponents.JS 1.3.42 / `fddb2eb`.
+
+Active epic: `UShell.CommonComponents.JS/doc/epics/epic-configuration-first-widgets-and-uow-state.md`
+(backlog Epic J, UB-94 to UB-102). Local fine-grained backlog and tech debt:
+`UShell.CommonComponents.JS/doc/work/`.
 
 ## 1. What belongs here
 
@@ -35,7 +40,7 @@ column states that separately. A ❌ there is design debt DD-04, not a missing c
 
 | Capability | Target | Status 2026-10-19 | Exported |
 |---|---|---|---|
-| Table with paging, sorting, column filters, debounced search | generic over `IDataSource` | ✅ `components/Table`, filter molecules, `SearchBar` | ✅ `Table`, `MultiSelectFilter` |
+| Table with paging, sorting, column filters, debounced search | generic over `IDataSource` | ✅ `components/Table`, filter molecules, `SearchBar`; ⚠ `EntityTable` ignores `layoutDescription` under the shell and has fragile error handling (DD-19, DD-20) | ✅ `Table`, `MultiSelectFilter` |
 | Generic entity browser/editor incl. master-detail and relations | `guifad` family, driven by FUSE schema | ✅ `Guifad`, `GuifadFuse`, `GuifadModule`, `EntityTableModule` | partly: `Guifad`, `GuifadFuse`, `EntityForm`, `EntityTable` yes; `GuifadModule`, `EntityTableModule` **no** |
 | CRUD overview pattern: list + side panel for create / edit / delete-confirm, validation issues block submit, error inside the panel, reload after close | part of the entity browser | ❓ verify coverage against this pattern (from CtExpert legacy) | - |
 | Entity reference labels (FK display, select options) via `getEntityRefs` with caching | generic resolver | ❓ verify (UB-50) | - |
@@ -90,6 +95,32 @@ Target duties of every transport (FUSE and service proxy alike):
 ### Refactoring & compatibility
 - UB-20: add optional async token callback and `onUnauthorized` hook next to the existing parameters. Existing callers keep working unchanged.
 - UB-22: accept a side-channel configuration (transport, dimensions) and a per-call value factory.
+
+## 3a. Widget state and personal settings
+
+Decided 2026-11-06:
+
+- **Widgets are stateless.** All working state of a generic widget - paging, sorting,
+  filters, search, selection, mode, navigation path, dirty marker - lives in `uow.viewState`
+  (versioned sub-object) and is published as a full, immutable copy through
+  `populateChangedState`. The plain components get an opt-in controlled mode
+  (`viewState`, `onViewStateChange`); without it they behave as today.
+- **Personal settings go through a settings layer**, never directly to a storage. Working
+  name `ISettingsStore` (async `get`, `set`, optional `remove`). Backends, chosen by
+  configuration and not by the component:
+
+| Backend | Use |
+|---|---|
+| `localStorage` | default; keeps today's keys so existing users keep their settings |
+| FUSE `IRepository<SettingsEntry, string>` via UJMW | settings follow the user across devices; user resolved server side from the token |
+| Host API (`ushell-host-api`) | embedded in a .NET host; the host redirects into .NET via a WebView2/CefSharp hook |
+
+### Status quo
+- Working state lives in component state and in the global `localStorage` key `filterByEntityName` (DD-21); `Guifad` stores live data sources in its UoW (DD-22); settings are written directly to `localStorage` in many components (DD-23).
+
+### Refactoring & compatibility
+- UB-97 (stateless widgets, opt-in), UB-98 (Guifad UoW, read-compatible), UB-99 (settings layer, default backend = today's keys). Open: D-14, D-15.
+- The `dist/cjs` and `dist/esm` file paths are de-facto API while the shell deep-imports (DD-05): never move or rename deep-imported files. Guard: UB-102.
 
 ## 4. Repository conventions
 

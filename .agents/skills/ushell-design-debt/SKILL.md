@@ -11,7 +11,8 @@ gap is normal and it is not a reproach; this skill makes it visible so it can be
 small, safe steps instead of being rediscovered by every developer.
 
 Inventory date: 2026-10-19. Verified against ReactFrontend `dd373ad`, CommonComponents.JS
-`6eee61e`, ModuleBase.JS `df6a0f4`, PortfolioDescription `7bf83f4`.
+`6eee61e`, ModuleBase.JS `df6a0f4`, PortfolioDescription `7bf83f4`. Extended 2026-11-06
+(DD-19 to DD-23, CommonComponents.JS 1.3.42 / `fddb2eb`).
 
 ## 1. How to use this skill
 
@@ -137,6 +138,41 @@ shared-singleton rule M-5 (`ushell-hosting`).
 *Interim rule:* module bundles import only from the package root. Never deep-import.
 *Resolution:* falls away with DD-04.
 
+*Consequence for CommonComponents (added 2026-11-06):* as long as the shell deep-imports,
+the source file paths of the deep-imported components are de-facto API. Moving or renaming
+them breaks the productive shell. Guard: UB-102.
+
+### DD-19 `EntityTable` ignores the configured layout under the shell (trap, ⚠)
+
+Found 2026-11-06 in CommonComponents.JS 1.3.42,
+`src/components/guifad/_Organisms/EntityTable.tsx`. `EntityTable1` has two render paths: one
+that creates its own React Query provider and one that reuses an outer provider. The second
+path does **not pass `layoutDescription` and `classNameBgToolbar`** to `EntityTableInternal`.
+The shell's `guifad` built-in wraps a `QueryClientProvider`, so under the shell every
+configured layout (labels, `tableFields`, field order, static dropdown entries) is silently
+ignored. Related defects in the same component: the `columns` memo does not depend on
+`layoutDescription` / `customColumns`, and `customColumns` are dropped when the layout sets
+`tableFields`.
+
+*Interim rule:* do not conclude from a running `guifad` that a `layoutDescription` is correct
+or wrong - it may not be applied at all. Test layouts stand-alone (own provider path).
+*Resolution:* pass the props (UB-94), fix the memo and the column merge (UB-101). Fixing this
+is a **visible change** for portfolios that carry layouts: announce it with the release.
+
+### DD-20 `EntityTable` query client and error handling are fragile (trap, additive)
+
+Same file. Provider detection reads the React internal `QueryClientContext._currentValue` and
+creates `new QueryClient()` during render, so the query cache is discarded on every parent
+re-render. The query key contains whole objects (widget host, parent schema, parent record).
+`queryFn` wraps a promise in `try/catch`, so rejections are not caught, and on any load error
+the component returns a bare error page **instead of the table**: toolbar, filter tags and
+query editor disappear. Together with DD-21 a persisted bad filter makes the table
+permanently unusable for that entity.
+
+*Interim rule:* if a table shows only an error after reload, clear the `localStorage` key
+`filterByEntityName`.
+*Resolution:* UB-95, UB-96.
+
 ## 4. Contract and runtime debt
 
 ### DD-06 The module source URL is smuggled onto the use case via `any` (untyped, additive)
@@ -248,6 +284,44 @@ and not for others.
 
 *Interim rule:* spell built-in widget names exactly as in DD-02.
 
+### DD-21 Generic widgets keep working state outside the UoW (drift, additive)
+
+Found 2026-11-06 in CommonComponents.JS 1.3.42. `EntityTable`, `Table` and
+`EntityTableModule` keep paging, sorting, filters, search and selection in component state;
+filters are additionally persisted under the **global** `localStorage` key
+`filterByEntityName`. `EntityTableModule` resolves its data source once and never calls
+`populateChangedState`. Consequences: state is lost on tab switch and reload, two use-case
+instances on the same entity share filters, and the shell cannot pipe a selection into a
+mapped use case. This violates `ushell-widget-contract` §1.
+
+*Decision (2026-11-06):* generic widgets are **completely stateless**. All working state,
+including the selection, lives in the UoW sub-object `viewState` (versioned). A widget cannot
+know whether a mapped use case consumes the selection, and the UoW is scoped to exactly one
+use case (one tab) precisely to hold this state.
+*Interim rule:* do not build master-detail flows on the selection of `EntityTableModule` yet.
+*Resolution:* UB-97 (opt-in controlled mode for the plain components, default unchanged).
+
+### DD-22 `Guifad` persists a non-serializable, mutated UoW (drift, additive)
+
+`Guifad1` mutates the UoW object it receives and stores `nodes` containing live `IDataSource`
+instances; `GuifadModule` mutates `widget.state`. Restore works only because the data sources
+are re-resolved by entity name. Users' browsers already hold UoWs in this shape.
+
+*Interim rule:* do not read `nodes` from a `guifad` UoW in mappings.
+*Resolution:* UB-98, keeping the legacy shape readable.
+
+### DD-23 Personal settings are written to `localStorage` without an abstraction (drift, additive)
+
+Column order (`Table`), column selection (`ColumnSelector`), saved queries (`QueryLibrary`,
+`QueryLib_<entity>`), filters, panel layouts (`MultiPanelLayout`), shell settings and menu
+states write directly to `localStorage`. Settings cannot follow the user across devices,
+cannot be stored server side and cannot be routed to an embedding .NET host.
+
+*Decision (2026-11-06):* a settings layer between components and storage with the backends
+`localStorage` (default, today's keys), FUSE `IRepository<SettingsEntry, string>` called via
+UJMW, and the Host API (redirect into .NET through a WebView2/CefSharp hook).
+*Resolution:* UB-99; open points D-14, D-15.
+
 ## 5. Documentation and repository debt
 
 ### DD-16 `package.json` version is not the published version (trap)
@@ -273,11 +347,13 @@ requires for every repository of the open-source layer. `UShell.PortfolioDescrip
 An agent entering one of those repositories directly does not learn where the leading skills
 are.
 
+*Status 2026-11-06:* resolved - all three repositories now carry the copy (UB-91).
+
 ## 6. Relation to the backlog
 
 `doc/backlog.md` holds *what will be done*, with IDs, priority and ownership. This skill holds
 *what is true today* and how to live with it. Where an entry has a backlog item, it is named.
-Entries without one (DD-01, DD-02, DD-05, DD-16, DD-17) are either resolved by documentation
+Entries without one (DD-01, DD-02, DD-16, DD-17) are either resolved by documentation
 alone or wait for a decision.
 
 New entries: give the next free DD number, state the evidence (file and symbol), the severity,

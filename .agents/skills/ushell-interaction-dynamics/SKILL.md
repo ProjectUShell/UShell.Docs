@@ -25,6 +25,11 @@ working on. Examples: selected record, filter, sort order, wizard step, active s
 master/detail selection, not yet committed input, dirty marker. Purely ephemeral rendering
 state may stay local. Secrets never go into the UoW.
 
+The selection always belongs into the UoW - also the plain selection of a table row - because
+the widget cannot know whether a mapped use case consumes it (decided 2026-11-06, see
+`ushell-widget-contract` §1). Generic widgets keep this working state in the sub-object
+`viewState` and publish it debounced, only on real change.
+
 The UoW must be JSON-serializable.
 
 ### Status quo

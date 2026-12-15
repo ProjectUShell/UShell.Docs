@@ -127,14 +127,40 @@ U-Shell is in productive use.
 
 | ID | Item | Layers | Prio | Compat | Debt |
 |---|---|---|---|---|---|
-`ErrorScreen`, schema-editor, dashboard, card-board, `src/data` connectors) and the public types consumers need for the exported components (`TableColumn`, `TableColors`, `ExpandableProps`, `LayoutDescriptionRoot`, `EntityLayout`, `FieldLayout`) plus filter helpers such as `getSelectedValues`; consumer modules currently import these from `dist/esm/...`; remove the shell's `dist/cjs` deep imports afterwards |
+| UB-85 | Complete the public surface of `ushell-common-components` (`LocalWidgetHost`, `GuifadModule`, `EntityTableModule`, `EntitySelection`, `Dialog`, `Notification`, `LoadingScreen`, `ErrorScreen`, schema-editor, dashboard, card-board, `src/data` connectors) and the public types consumers need for the exported components (`TableColumn`, `TableColors`, `ExpandableProps`, `LayoutDescriptionRoot`, `EntityLayout`, `FieldLayout`) plus filter helpers such as `getSelectedValues`; consumer modules currently import these from `dist/esm/...`; remove the shell's `dist/cjs` deep imports afterwards | CC, RF | P1 | additive | DD-04, DD-05 |
 | UB-86 | Keep modules addressable after loading instead of merging into one description; prerequisite for per-module overlays and an unambiguous `tryGetModuleBaseUrl` | RF | P1 | ⚠ | DD-06, DD-07, DD-08 |
 | UB-87 | Document and then align the UnitOfWork contract of the built-in widgets; additive alias for `rootEntityName` vs. `entityName`, never a rename | DOC, RF | P2 | alias | DD-02 |
 | UB-88 | Datastore-based variant beside `guifadFuse` so no widget takes a backend URL from the UnitOfWork; keep the old behavior while portfolios use it | CC, RF | P2 | alias | DD-03 |
 | UB-89 | Declare the module base path as an optional property of `UsecaseDescription` (.NET and TS together), replacing the `any` cast | PD | P2 | additive | DD-06 |
 | UB-90 | Normalize built-in widget name resolution (case handling) while introducing the widget registry of UB-17 | RF | P3 | alias | DD-15 |
-| UB-91 | Add the `include-additional-mandatory-skills` copy to ReactFrontend, CommonComponents.JS and ModuleBase.JS | RF, CC, MB | P3 | - | DD-18 |
+| UB-91 | ~~Add the `include-additional-mandatory-skills` copy to ReactFrontend, CommonComponents.JS and ModuleBase.JS~~ - done (verified 2026-11-06) | RF, CC, MB | P3 | - | DD-18 |
 | UB-92 | Re-verify every status block against code at a fixed cadence; record the verification date | DOC | P3 | - | DD-17 |
+
+## Epic J - Configuration-first widgets and UoW state (CommonComponents)
+
+Leading epic: `UShell.CommonComponents.JS/doc/epics/epic-configuration-first-widgets-and-uow-state.md`;
+local fine-grained items `B-xx` in `UShell.CommonComponents.JS/doc/work/backlog.md`. Acceptance
+consumer: the UniversalBFF user-management module. CommonComponents is productive - every item
+is additive, opt-in or alias-guarded; the `dist/cjs` and `dist/esm` file paths count as API
+(DD-05).
+
+Decisions taken 2026-11-06: working state of generic widgets lives in the UoW sub-object
+`viewState` (versioned); widgets are completely stateless, **including the selection**,
+because mapped use cases may consume it; personal settings go through a settings layer with
+the backends `localStorage` (default), FUSE `IRepository<SettingsEntry, string>` via UJMW,
+and the Host API.
+
+| ID | Item | Layers | Prio | Compat | Debt |
+|---|---|---|---|---|---|
+| UB-94 | `EntityTable` drops `layoutDescription` (and `classNameBgToolbar`) when an outer React Query provider exists, i.e. under the shell; pass them through (local B-01) | CC | P1 | ⚠ visible change: configured layouts start to apply | DD-19 |
+| UB-95 | `EntityTable`: stable `QueryClient` per instance instead of `new QueryClient()` in render and detection via the React internal `_currentValue`; lean query keys (local B-02, B-08) | CC | P1 | additive | DD-20 |
+| UB-96 | `EntityTable`: render load errors inside the table and keep toolbar and filter tags operable, so a bad (persisted) filter can be removed (local B-04) | CC | P1 | additive | DD-20 |
+| UB-97 | Stateless widgets: `EntityTable`/`Table` opt-in controlled mode (`viewState`, `onViewStateChange`); `EntityTableModule` publishes paging, sorting, filters, search and selection into `uow.viewState`; global `localStorage` key `filterByEntityName` read once as migration source (local B-03, B-05) | CC | P1 | opt-in; default unchanged | DD-21 |
+| UB-98 | `Guifad`: immutable UoW publish, serializable navigation path instead of `nodes` with live data sources, read-compatible with the legacy shape (local B-12) | CC | P1 | additive (read-compatible) | DD-22 |
+| UB-99 | Settings layer `ISettingsStore` (async get/set/remove) with backends `localStorage` (default, today's keys), FUSE `IRepository<SettingsEntry, string>` via UJMW, Host API (redirect into .NET via WebView2/CefSharp hook); migrate `Table`, `ColumnSelector`, `QueryLibrary` first (local B-13) | CC, MB, RF | P2 | additive | DD-23 |
+| UB-100 | Widget wrappers accept `inputData` next to `widget`, so a module bundle can re-export a CommonComponents wrapper as its federated widget; typed UoW interfaces per wrapper | CC | P2 | additive | DD-01, DD-02 |
+| UB-101 | `EntityTable` P2/P3 defects: stale `columns` memo deps, `customColumns` dropped when `tableFields` is set, initial page size vs. `pageSizes`, repeated search text ignored (local B-06, B-07, B-09, B-10) | CC | P2 | ⚠ for B-07 (columns reappear) | DD-19 |
+| UB-102 | Compatibility guard: build check of exported names and deep-imported `dist` paths against a committed baseline | CC | P2 | tooling | DD-05 |
 
 ## Open design decisions
 
@@ -153,6 +179,8 @@ U-Shell is in productive use.
 | D-11 | Client-side refresh-token model (timing, storage, rotation) needed for seamless refresh; to be decided in AuthTokenHandling §32.2, not in U-Shell | UB-20, AuthTokenHandling |
 | D-12 | `publicPath` strategy for module bundles (`auto` vs. host replacement vs. runtime-set public path) | UB-84, UB-93 |
 | D-13 | Shape of the frontend AuthTokenManager: API, configuration location, rules for deriving RuntimeTags from claims + ApplicationScope (relation to `RuntimeTagsFromTokenScope`), which claim values go into the side channel | UB-26, UB-04, UB-22 |
+| D-14 | Shape and contract home of `SettingsEntry` (key schema such as `<area>/<entityName>/<settingName>`, JSON value, timestamp; user resolved server side from the token) - FUSE-fx, PortfolioDescription or CommonComponents | UB-99 |
+| D-15 | How the settings backend is configured and handed to widgets: optional `IWidgetHost` member (feature-checked) vs. portfolio/module setting; relation to `setting://` | UB-99, UB-08, UB-44 |
 
 ## Suggested order
 

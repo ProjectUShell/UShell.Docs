@@ -28,6 +28,15 @@ switch, reload, session restore). A widget must never:
 - navigate the shell or start other use cases imperatively,
 - talk to other widgets directly.
 
+**Widgets are stateless (decided 2026-11-06).** Everything a widget is working on - including
+the selection - lives in the UoW, not in the widget. A widget cannot know whether a mapped use
+case consumes its state (for example a selected item id), and the UoW is scoped to exactly one
+use case (one tab) for exactly this reason. Generic CommonComponents widgets bundle their
+working state in the UoW sub-object `viewState` (versioned) so it never collides with the
+configuration fields. Personal settings that apply across instances (column order, saved
+queries) are not UoW state; they go through the settings layer of `ushell-common-components`
+§3a. Status and debt: DD-21, UB-97.
+
 The contract is technology-neutral: React federation is today's loading mechanism, but the
 same contract must be implementable for WebComponents later. Avoid React-specific types in
 `ushell-modulebase`.
