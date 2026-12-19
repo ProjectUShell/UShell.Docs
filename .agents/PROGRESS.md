@@ -13,7 +13,7 @@ Old, unrelated local changes were parked on `archive/old-local-changes-2026-12-1
 | 3 | Project structure (webpack, Tailwind, tests) of ReactFrontend and CommonComponents | done (2026-12-19) - see section 'Step 3 - project structure' |
 | 4 | Bugs / debt / performance in ReactFrontend | done, **awaiting review** (2026-12-19) - see section 'Step 4 - shell review' |
 | 5 | Bugs / debt / performance in CommonComponents | done, uncommitted (review) - see section 'Step 5' |
-| 6 | Improve + extend CommonComponents, customizing strategy | open |
+| 6 | Improve + extend CommonComponents, customizing strategy | **in progress** - 6.0 done, see section "Step 6" |
 
 ## Findings from the DemoApp (to be handled in the named steps)
 
@@ -62,6 +62,37 @@ UniversalBFF = `KornSW/UniversalBFF`, consumed only via NuGet. Never change it; 
 | B-07 | Module providers are called frontend-first; a backend provider that migrates its DB runs after its module description was registered (ordering not documented) | demo |
 | B-08 | `UniversalBFF.AspHost` 1.1.1 pulls vulnerable packages (`Microsoft.AspNetCore.Authentication.Negotiate` 10.0.8, `Microsoft.OpenApi` 2.4.1, `System.Security.Cryptography.Pkcs` 9.x); the demo overrides them directly |
 | B-09 | `RegisterUjmwServiceEndpoint` registers the service as DI singleton **per contract type**: two modules with the same contract (e.g. FUSE `ISchemaProvider`) share one instance -> every `/{module}/api/v1/store/GetSchemaRoot` answers with the schema registered last (also the User Management!). Needs a keyed registration per route. Demo workaround: module-specific schema contracts |
+
+## Step 6 - CommonComponents: improve, customizing, new components (2026-12-19, in progress)
+
+Plan agreed with the user (order: 6.0 -> 6.1 -> G1..G9 -> 6.3). Per group: inventory + proposal ->
+**user decision** -> implementation with tests, playground and showcase page -> browser check -> review/commit -> skills.
+
+Decisions (user, 2026-12-19):
+- Look: Fluent-like default. Several selectable look presets if feasible (proposal: 4 presets that differ only
+  in tokens - colors, radius, density, shadows, borders, font; neutral preset names, the inspiration is only
+  documented). Primary color always configurable, default blue. Dark mode everywhere.
+- **Compatibility is very important:** refactor freely (names, signatures), but keep the old components/names
+  as thin shells that forward to the new implementation, in clearly marked deprecated places
+  (`src/_deprecated/**`, "deprecated" in file names). Existing modules must not break. Paths that consumers
+  deep-import (CtExpert: ~35 `dist/esm|cjs/...` imports) keep a re-export file at the old path marked `@deprecated`.
+- Icons: `lucide-react` allowed (G9), old icon names stay as aliases.
+- int64 in number inputs: as is (number, string only beyond 2^53).
+- Schema editor: removed (the real one is SmartStandards/FUSE-fx.ModelDesigner).
+
+### 6.0 Clean-up (done, uncommitted)
+Removed: `components/schema-editor/**` (+ its playground section), empty `shell-layout/tailwind.config.ts`,
+`components/UShellLayout.tsx` (counter demo), `data/GenericFuseFxRepositoryConnector.ts` (empty),
+`shell-layout/MenuBuilder.tsx` (copy of the shell's), `ComponentFactory.tsx`.
+Exported: `EntitySchemaService`, `IDataSourceManagerWidget`, `ObjectGraphDataSource(+Manager)`,
+`EntityTableModule`, report contracts/connector/local repository, `ReportDonutChart`, `getReportColor`.
+Still unreachable (19 files) - decided in their groups: `ModalOld` (G2), `Table/*`, `Table2`, `ResizableTable`,
+`ResizeableTable`, `StringFilter` (G5), `dashboard/*` (G8), `FuseDatasource` + `FuseConnector` (G7, legacy FUSE
+access), `PowerIcon`, `FolderIdcon`, `ClipboardIcon`, `HomeIcon` (G9), `UtilityFunctions` (debug hooks, G1).
+
+### 6.1 Design foundation & customizing (next)
+### 6.2 Groups: G1 basics (button, inputs, selects, tooltip) - G2 overlays/feedback - G3 navigation (+ keyboard, C-76) - G4 layout - G5 table - G6 forms - G7 guifad - G8 reports/charts/kanban/dashboard - G9 icons
+### 6.3 New components for administrative software (user selects/prioritizes; spec first)
 
 ## Step 5 - CommonComponents review (2026-12-19, done - waiting for review)
 
