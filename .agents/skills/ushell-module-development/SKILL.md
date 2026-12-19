@@ -80,7 +80,7 @@ Starting point: a plain React SPA with its own `index.tsx` / `App.tsx`. Target: 
    ```
 
    `react` and `react-dom` as singletons are mandatory. See section 3.6 for the other shared libraries and for `output.publicPath`.
-7. **Set up Tailwind.** `darkMode: "class"`, `content: ["./src/**/*.{ts,tsx}"]`, colors through the shell's semantic tokens (CSS variables) instead of fixed values.
+7. **Set up Tailwind 4 (utilities only).** `postcss.config.js` with `@tailwindcss/postcss`, no `tailwind.config.js`. The module stylesheet imports `tailwindcss/theme` (layer theme), `tailwindcss/utilities` (layer utilities) and `ushell-common-components/dist/theme.css` (tokens + dark variant), plus `@source "./"`. Never preflight or the shell base rules. Colors through the semantic tokens (CSS variables) instead of fixed values. Reference: `js/DemoApp.Todo/src/todo.css`.
 8. **Reference the widgets in the module description.** `SetRemoteWidget("<federation_name>", "./FeatureAModule", "ui/remoteEntry.js")` in .NET or the JSON `WidgetClass` (section 3), with the `remoteEntry.js` URL relative to `module.json`.
 9. **Reduce `App.tsx` to a local debug harness** (section 3.7). The shell never loads it.
 10. **Run the checklist** (section 5).
@@ -512,7 +512,7 @@ The hostability contract and the delivery variants are owned by `ushell-hosting`
 | `todo` | business module with its **own widget** (thin entry `TodoWidget` + page with plain props): CRUD via `tryGetDataSource` (FUSE datastore of the module), own UJMW service via `tryGetModuleBaseUrl` + `createServiceProxy` (typed client that turns `fault` into exceptions), widget state in the UnitOfWork via `populateChangedState`, navigation via `fireEvent(commandKey)`; second use case on the same entity with `guifad`. Workarounds: token for the own service comes from `unitOfWorkDefaults.tokenSourceUid` (set by the provider; `getServiceByName` is not implemented in the shell), own schema contract `ITodoSchemaProvider` (B-09) | `js/DemoApp.Todo`, `dotnet/src/DemoApp.Todo` |
 | `showcase` | module bundle embedded in the assembly: web project builds `dist/module.json` + `dist/ui/**`, the csproj embeds both (target `EmbedWebBundle`), the provider calls `RegisterModule` + `RegisterFrontendExtension`; `publicPath: "_PUBLIC_PATH_"` (replaced by the BFF), CommonComponents/ModuleBase shared with `import: false` | `js/DemoApp.ComponentsShowcase`, `dotnet/src/DemoApp.ComponentsShowcase` |
 
-Development loop: demo host (`dotnet run`), shell dev server `npm run start:demo` in
+Development loop: demo host (`dotnet run`), shell dev server `npm start` in
 `ushell-ts` (proxies the BFF, uses the CommonComponents/ModuleBase sources), and for a bundle
 under development its own dev server plus `--env moduleDev=<key>@<url>` for the shell.
 

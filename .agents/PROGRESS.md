@@ -10,7 +10,7 @@ Old, unrelated local changes were parked on `archive/old-local-changes-2026-12-1
 | 1 | Integrate PR #4 (rene-preidel) into CommonComponents | done (2026-12-19) – merged into `modernization`, tsc + build green; PR stays open on GitHub until `modernization` goes to master |
 | 1.1 | Clean up DemoApp, use full UniversalBFF feature set | **done** (2026-12-19): UniversalBFF via NuGet only; modules `depot` (FUSE + declarative guifad) and `showcase` (React bundle embedded in the module assembly, all CommonComponents) + User Management OOB; shell dev mode `npm run start:demo` (+ `--env moduleDev=<key>@<url>` for bundle dev servers) |
 | 2 | Clean up / update packages consistently | done, **awaiting review** (2026-12-19) - see section 'Step 2 - package decisions' |
-| 3 | Project structure (webpack, tailwind, tests) in ReactFrontend + CommonComponents | open |
+| 3 | Project structure (webpack, Tailwind, tests) of ReactFrontend and CommonComponents | done, **awaiting review** (2026-12-19) - see section 'Step 3 - project structure' |
 | 4 | Bugs / debt / performance in ReactFrontend | open |
 | 5 | Bugs / debt / performance in CommonComponents | open |
 | 6 | Improve + extend CommonComponents, customizing strategy | open |
@@ -39,9 +39,13 @@ UniversalBFF = `KornSW/UniversalBFF`, consumed only via NuGet. Never change it; 
 | F-16 | FUSE-fx 3.1.1 (external) | `SchemaCache` reports EF identity keys as `dbGeneratedIdentity=false` and `maxLength 4000` for int fields (3.0.2: true / 0) -> guifad shows the Id as editable field; DemoApp stays on 3.0.2 | report to FUSE-fx |
 | F-17 | npm `ushell-portfoliodescription` 4.1.2 (published) | package.json starts with a UTF-8 BOM -> webpack cannot parse it; shell and CC pin 4.1.1 (identical content) until a fixed version is published | publish |
 | F-18 | npm `ushell-common-components` (published 1.3.42) | ships Tailwind **2** CSS (15 MB, all classes) because the build used `tailwindcss-cli`; fixed in the repo (Tailwind 3 CLI, 74 KB) - takes effect with the next publish. Modules that relied on 'every class exists' may lose styles then | publish (note for module authors) |
-| F-19 | CommonComponents (`EntitySchemaService.createNewEntity`) | fills non-nullable DateTime fields with `''`, which the server cannot deserialize -> 'new' in guifad fails for such entities; `FuseDataSourceRoute.entityInsertMethod` swallows the fault (logs, returns undefined) while `entityUpdateMethod` throws | 5 |
+| F-19 | FUSE-fx `SchemaCache` + CommonComponents | a non-nullable `DateTime` (`TodoItem.CreatedAt`, DB default) is reported as `required: false`, so `EntitySchemaService.createNewEntity` sets `null`, which the server cannot deserialize -> 'new' fails for such entities (guifad too); `FuseDataSourceRoute.entityInsertMethod` swallows the fault (logs, returns undefined) while `entityUpdateMethod` throws | 5 (+ report to FUSE-fx) |
 | F-20 | CommonComponents (guifad `EntityTable`) | `entityLayout.tableFields` and `displayLabelPlural` are ignored (all fields shown, entity name as title; depot and todo), field labels work | 5 |
 | F-21 | ReactFrontend (`WidgetHost`) | `getServiceByName`, `getDataSource`, `subscribeEvent`, `allignWidgetNavPanelLeft` throw 'not implemented'; a widget calling its own service must get URL and token itself (todo module: `tryGetModuleBaseUrl` + token in the UnitOfWork defaults) | 4 |
+| F-22 | ReactFrontend | circular import `PortfolioManager` -> `WorkspaceManager` -> `LogonPage` -> `App.tsx` (`pickBasePath`) -> `PortfolioManager`; `App.tsx` also runs code at import time (`globalWorkspaceManager`) | 4 |
+| F-23 | ReactFrontend | `MenuBuilder` passed `mapDynamic` as object instead of array - with target ES5 the loop silently did nothing, with ES2020 it crashed. Fixed in step 3 (array + `ArgumentMapper` accepts a single entry); menu labels are still run through `mapDynamic` and log 'dont know the channel' for every plain label | 4 |
+| F-24 | CommonComponents | arbitrary values reference CSS variables that are defined nowhere (`--primary-200..800`, `--editor`), e.g. in `InputField` focus/hover borders | 5/6 |
+| F-25 | CommonComponents (guifad) | layouts from JSON are plain objects, the defaults of the `EntityLayout` class never apply; `EntityFormInner` crashed without `partitions` (todo 'All Tasks (table)') and would hide all fields without `dislpayRemainingFields`. Fixed in step 3 (+ regression test); a general normalization of layout descriptions belongs to step 5 | 5 |
 
 ## Proposals for UniversalBFF (collected, not implemented)
 
@@ -56,6 +60,38 @@ UniversalBFF = `KornSW/UniversalBFF`, consumed only via NuGet. Never change it; 
 | B-07 | Module providers are called frontend-first; a backend provider that migrates its DB runs after its module description was registered (ordering not documented) | demo |
 | B-08 | `UniversalBFF.AspHost` 1.1.1 pulls vulnerable packages (`Microsoft.AspNetCore.Authentication.Negotiate` 10.0.8, `Microsoft.OpenApi` 2.4.1, `System.Security.Cryptography.Pkcs` 9.x); the demo overrides them directly |
 | B-09 | `RegisterUjmwServiceEndpoint` registers the service as DI singleton **per contract type**: two modules with the same contract (e.g. FUSE `ISchemaProvider`) share one instance -> every `/{module}/api/v1/store/GetSchemaRoot` answers with the schema registered last (also the User Management!). Needs a keyed registration per route. Demo workaround: module-specific schema contracts |
+
+## Step 3 - project structure (2026-12-19)
+
+User decisions: delete legacy, Tailwind 4 with ONE theme from CommonComponents, Vitest + React Testing
+Library, keep webpack 5.
+
+- Removed: ReactFrontend `ushell/` (old CRA shell), tutorial root `package.json`, old demo JSONs in
+  `ushell-ts/public` (images kept); CommonComponents `MyComponent`, `index_old`, `tsconfig.txt` (was a zip
+  with a .git folder), the fully commented-out eslint config, both `tailwind.config.js`, duplicate `tailwind.css`.
+- Tailwind 4: `src/styles/theme.css` (tokens as CSS variables, dark variant) + `base.css` in
+  CommonComponents, published in `dist/`; the shell compiles the one stylesheet (`src/styles/shell.css`),
+  modules only their utilities. Palette values generated once from the former JS formula (saturation
+  bug of that formula fixed; 5 unused test colors dropped). Class renames by the official upgrade tool.
+  CommonComponents no longer injects its CSS on import.
+- CommonComponents component playground (`src/demo`, 68 files: documented examples + source code view)
+  kept and made runnable again without CRA: `npm run demo` (webpack dev server :3010, Tailwind 4 like the
+  shell, raw-loader for the code view), `npm run demo:build`; excluded from the library build. The showcase
+  module of the DemoApp is the test bed INSIDE the shell, the playground the reference of all variants.
+- CommonComponents: tsc target ES2020 (was ES5); build `build:esm`/`build:cjs`/`build:css`.
+- Shell: webpack config restructured (documented options; `npm start` = against the DemoApp with local
+  libs, `start:packages`, `build`), babel-free, tsconfig for an app (was a library config).
+- Tests: Vitest in both repos (CC 16 tests: filters/FUSE operators, createNewEntity, UJMW proxy,
+  DropdownSelect F-08; shell 10 tests: ArgumentMapper incl. F-23, module urls).
+- **Requires publishing CommonComponents** before the shell builds with npm packages (`dist/theme.css`,
+  `dist/base.css`; the published 1.3.42 still injects its Tailwind-2 CSS). Verified locally with `npm pack`.
+- DemoApp module bundles reference `ushell-common-components` only as npm devDependency `^1.3.43`
+  (types + `dist/theme.css`), no sibling-repository paths. **Until 1.3.43 is published** their `npm ci`
+  fails and the lockfiles do not contain the package; locally a packed build is installed with `--no-save`.
+  After publishing: `npm install` in both module folders (updates the lockfiles); adjust the range if the
+  published version is not 1.3.43.
+- Modules that relied on the shell CSS containing classes only they use (published CC 1.3.42 shipped
+  every Tailwind class) must generate their own utilities (pattern above) - see F-18.
 
 ## Step 2a - module with own frontend (2026-12-19)
 

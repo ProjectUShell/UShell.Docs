@@ -134,6 +134,33 @@ Decided 2026-11-06:
 - UB-97 (stateless widgets, opt-in), UB-98 (Guifad UoW, read-compatible), UB-99 (settings layer, default backend = today's keys). Open: D-14, D-15.
 - The `dist/cjs` and `dist/esm` file paths are de-facto API while the shell deep-imports (DD-05): never move or rename deep-imported files. Guard: UB-102.
 
+## Styling: Tailwind 4 and the U-Shell theme
+
+- **One source of design tokens:** `src/styles/theme.css` of CommonComponents (published as
+  `ushell-common-components/dist/theme.css`): Tailwind-4 `@theme` with every color as CSS variable
+  (`--color-content`, `--color-contentDark`, `--color-prim5`, ...) and the dark variant
+  (`@custom-variant dark` = class `dark` on `<html>`). No `tailwind.config.js` anywhere.
+- **Base rules** (Tailwind-3 compatibility: gray border default, button cursor; scrollbars; `.Unit`):
+  `src/styles/base.css` (`dist/base.css`) - imported **once, by the shell only**.
+- **The shell compiles the one full stylesheet** (`ushell-ts/src/styles/shell.css`): `@import "tailwindcss"`
+  + theme + base, `@source` over its own sources and the CommonComponents. CommonComponents no longer
+  injects CSS as a side effect of `import ... from 'ushell-common-components'`.
+- **Module bundles generate only their own utilities:** `tailwindcss/theme` + `tailwindcss/utilities`
+  (layers) + `theme.css`, `@source "./"`; no preflight, no base rules (they would reset the shell).
+  Reference: `js/DemoApp.Todo/src/todo.css` in UShell.DemoApp.
+- Prefer the semantic tokens (`bg-content dark:bg-contentDark`, `border-contentBorder`, ...) over fixed
+  palette colors, so a customer theme (runtime override of the CSS variables) applies to modules too.
+  The token set itself is reworked in step 6 (customizing strategy).
+- Hosts without Tailwind can use the precompiled `dist/ushell-common-components.css`.
+- Look up components and their variants in the playground of the repository (`npm run demo`, documented examples with source code) and, inside the shell, in the showcase module of UShell.DemoApp.
+
+## Tests
+
+Vitest + React Testing Library (jsdom) in CommonComponents and the shell: `npm test`,
+`npm run test:watch`, type check incl. tests `npm run typecheck`. Tests live next to the code
+(`Foo.ts` + `Foo.test.ts`) and are excluded from the library build. Unit-test logic without the
+shell runtime (mock `PortfolioManager` & co. with `vi.mock`); every fixed bug gets a regression test.
+
 ## 4. Repository conventions
 
 - Coding and structure guidelines: `guidelines.md` in the repository (atomic design, PascalCase components, Tailwind).

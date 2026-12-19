@@ -6,8 +6,8 @@ description: Layer requirements for the U-Shell runtime harness (UShell.ReactFro
 # U-Shell shell runtime (harness layer)
 
 Implementation repository: `UShell.ReactFrontend`. The productive project is `ushell-ts/`
-(React + TypeScript + Tailwind, webpack module federation). The `ushell/` folder is an older
-JavaScript generation; do not extend it.
+(React + TypeScript + Tailwind 4, webpack module federation). The older JavaScript generation
+`ushell/` was removed on the `modernization` branch (step 3).
 
 Snapshot for status blocks: 2026-10-19, ReactFrontend `c71aa36`.
 
