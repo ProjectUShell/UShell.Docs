@@ -69,6 +69,18 @@ instance into a federated bundle (M-5 in `ushell-hosting`).
 Completing the export surface is additive and therefore always safe. See UB-85 and the
 repository skill `ushell-common-components-development` for the mechanics.
 
+Status 2026-12-19 (`modernization` branch): the package root additionally exports the building
+blocks for module UIs - `InputField`, `DropdownSelect`, `DropdownMultiSelect`, `MultiSelect`,
+`DropdownButton`, `SearchBar`, `TabControl1`/`TabItem`, `Menu`/`Menu1`/`MenuItem`, `TreeView`,
+`MultiPanelLayout`, `KanbanBoard`, `Modal`, `Dialog`/`showDialog`/`showDialog2`,
+`showNotification`, `Tooltip`, `LoadingScreen`, `ErrorScreen`, `EntitySelection`,
+`LocalStoreDataSourceManager`, `FieldOperators`, `FuseRequestError` and the types `Option`,
+`TreeNode`, `TableColumn`, `TableColors`, `NotificationLevel`, `DialogResult`.
+Rule: import **only** from `'ushell-common-components'`, never from `dist/esm` or `dist/cjs`;
+a component that is missing in the index gets exported there.
+Live catalog: module `showcase` of UShell.DemoApp (`js/DemoApp.ComponentsShowcase`), which uses
+nothing but the package root.
+
 How a module uses `guifad`, `Guifad`, `EntityTable` and `Table` from a widget (cases A to F,
 including pitfalls seen in existing consumers) is described in `ushell-module-development`
 section 3.9.

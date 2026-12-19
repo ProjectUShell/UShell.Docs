@@ -504,6 +504,17 @@ The hostability contract and the delivery variants are owned by `ushell-hosting`
 - URLs inside `module.json` are relative to the `module.json` URL (canonical layout `module.json`, `ui/`, `api/v{n}/`).
 - Backends that serve the module's datastores and services use UJMW (FUSE repository endpoints, service controllers, server command executor). They restore ApplicationScope from the UJMW side channel via SmartAmbience.
 
+### Reference implementations (UShell.DemoApp, UniversalBFF via NuGet)
+
+| Module | Shows | Where |
+|---|---|---|
+| `depot` | no bundle: FUSE repositories as UJMW endpoints + purely declarative `module.json` with `guifad` | `dotnet/src/DemoApp.DepotManagement` |
+| `showcase` | module bundle embedded in the assembly: web project builds `dist/module.json` + `dist/ui/**`, the csproj embeds both (target `EmbedWebBundle`), the provider calls `RegisterModule` + `RegisterFrontendExtension`; `publicPath: "_PUBLIC_PATH_"` (replaced by the BFF), CommonComponents/ModuleBase shared with `import: false` | `js/DemoApp.ComponentsShowcase`, `dotnet/src/DemoApp.ComponentsShowcase` |
+
+Development loop: demo host (`dotnet run`), shell dev server `npm run start:demo` in
+`ushell-ts` (proxies the BFF, uses the CommonComponents/ModuleBase sources), and for a bundle
+under development its own dev server plus `--env moduleDev=<key>@<url>` for the shell.
+
 ## 5. Checklist before calling a module done
 
 - [ ] Every flow between use cases is a command plus `mapDynamic`, with no widget-to-widget glue.

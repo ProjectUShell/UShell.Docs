@@ -8,7 +8,7 @@ Old, unrelated local changes were parked on `archive/old-local-changes-2026-12-1
 |------|-------|--------|
 | 0 | Park old local changes, create `modernization` branches | done (2026-12-19) |
 | 1 | Integrate PR #4 (rene-preidel) into CommonComponents | done (2026-12-19) – merged into `modernization`, tsc + build green; PR stays open on GitHub until `modernization` goes to master |
-| 1.1 | Clean up DemoApp, use full UniversalBFF feature set | in progress (2026-12-19): DemoApp = UniversalBFF via NuGet (`UniversalBFF.AspHost`/`ModuleContract`/`OobModules.UserManagement` 1.1.1) + `depot` module (FUSE + declarative guifad), http://localhost:5300; local shell dev mode against it: `ushell-ts` `npm run start:demo` (http://localhost:3000, sources of CommonComponents/ModuleBase); open: ComponentsShowcase module |
+| 1.1 | Clean up DemoApp, use full UniversalBFF feature set | **done** (2026-12-19): UniversalBFF via NuGet only; modules `depot` (FUSE + declarative guifad) and `showcase` (React bundle embedded in the module assembly, all CommonComponents) + User Management OOB; shell dev mode `npm run start:demo` (+ `--env moduleDev=<key>@<url>` for bundle dev servers) |
 | 2 | Clean up / update packages consistently | open |
 | 3 | Project structure (webpack, tailwind, tests) in ReactFrontend + CommonComponents | open |
 | 4 | Bugs / debt / performance in ReactFrontend | open |
@@ -28,11 +28,13 @@ UniversalBFF = `KornSW/UniversalBFF`, consumed only via NuGet. Never change it; 
 | F-05 | UniversalBFF (handoff) | every module must normalize JTokens and resolve module-relative datastore URLs itself (copied from UserManagement) | handoff |
 | F-06 | UniversalBFF (handoff) | `BffStartupArgs.CreateDefault` internal; parameterless ctor sets dummy resolvers that disable discovery; custom hosts must copy package XML docs or swagger fails | handoff |
 | F-07 | packages | transitive `System.Security.Cryptography.Pkcs` 9.0.4 has known vulnerabilities (via FUSE/EF chain) | 2 |
-| F-08 | CommonComponents (current source) | lookup values are not resolved: table column shows "No Entity", lookup dropdown in the editor is empty (released bundle 3.2.32 still showed the value) - `getLabel` reads the navigation object, which FUSE does not deliver; probable regression (PR #4 dropdown rewrite?) | 5 (next) |
-| F-09 | ReactFrontend | imports CommonComponents via deep paths, mixed `dist/esm` and `dist/cjs` (two module instances) | 3/4 |
+| F-08 | CommonComponents | lookup values not resolved ("No Entity" in tables, empty lookup dropdown in editors) | **fixed** 2026-12-19 (DropdownSelect takes over a late `initialOption`; EntityTable loads labels via `getEntityRefs` with an `in` filter) |
+| F-09 | ReactFrontend | imports CommonComponents via deep paths (`dist/esm` and `dist/cjs` mixed). Target (user decision): no deep imports at all, every relevant component is exported from the CC index - done for the module building blocks (2026-12-19); shell imports still to be switched | 4 |
 | F-10 | ReactFrontend | `src/index.html` contains a hard-coded `portfolioLocation` (`http://localhost:55702/portfolio`), title placeholder `{{currentVersion}}` is never replaced in dev | 3 |
 | F-11 | ReactFrontend | `FuseDataStore.init` failure ("no SchemaRoot") is an uncaught promise rejection (seen in the nested shell of F-03) | 4 |
 | F-12 | ReactFrontend + CommonComponents | two near-identical copies of the tailwind config (shell and library) | 3 |
+| F-13 | CommonComponents | `InputField` with `inputType='decimal'` and `unit` shows only the unit, not the value (showcase, Inputs page) | 5 |
+| F-14 | CommonComponents | `showNotification(..., 'Success')` is rendered red (showcase, Overlays page) | 5 |
 
 ## Proposals for UniversalBFF (collected, not implemented)
 
