@@ -509,6 +509,7 @@ The hostability contract and the delivery variants are owned by `ushell-hosting`
 | Module | Shows | Where |
 |---|---|---|
 | `depot` | no bundle: FUSE repositories as UJMW endpoints + purely declarative `module.json` with `guifad` | `dotnet/src/DemoApp.DepotManagement` |
+| `todo` | business module with its **own widget** (thin entry `TodoWidget` + page with plain props): CRUD via `tryGetDataSource` (FUSE datastore of the module), own UJMW service via `tryGetModuleBaseUrl` + `createServiceProxy` (typed client that turns `fault` into exceptions), widget state in the UnitOfWork via `populateChangedState`, navigation via `fireEvent(commandKey)`; second use case on the same entity with `guifad`. Workarounds: token for the own service comes from `unitOfWorkDefaults.tokenSourceUid` (set by the provider; `getServiceByName` is not implemented in the shell), own schema contract `ITodoSchemaProvider` (B-09) | `js/DemoApp.Todo`, `dotnet/src/DemoApp.Todo` |
 | `showcase` | module bundle embedded in the assembly: web project builds `dist/module.json` + `dist/ui/**`, the csproj embeds both (target `EmbedWebBundle`), the provider calls `RegisterModule` + `RegisterFrontendExtension`; `publicPath: "_PUBLIC_PATH_"` (replaced by the BFF), CommonComponents/ModuleBase shared with `import: false` | `js/DemoApp.ComponentsShowcase`, `dotnet/src/DemoApp.ComponentsShowcase` |
 
 Development loop: demo host (`dotnet run`), shell dev server `npm run start:demo` in

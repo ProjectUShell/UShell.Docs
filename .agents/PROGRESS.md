@@ -39,6 +39,9 @@ UniversalBFF = `KornSW/UniversalBFF`, consumed only via NuGet. Never change it; 
 | F-16 | FUSE-fx 3.1.1 (external) | `SchemaCache` reports EF identity keys as `dbGeneratedIdentity=false` and `maxLength 4000` for int fields (3.0.2: true / 0) -> guifad shows the Id as editable field; DemoApp stays on 3.0.2 | report to FUSE-fx |
 | F-17 | npm `ushell-portfoliodescription` 4.1.2 (published) | package.json starts with a UTF-8 BOM -> webpack cannot parse it; shell and CC pin 4.1.1 (identical content) until a fixed version is published | publish |
 | F-18 | npm `ushell-common-components` (published 1.3.42) | ships Tailwind **2** CSS (15 MB, all classes) because the build used `tailwindcss-cli`; fixed in the repo (Tailwind 3 CLI, 74 KB) - takes effect with the next publish. Modules that relied on 'every class exists' may lose styles then | publish (note for module authors) |
+| F-19 | CommonComponents (`EntitySchemaService.createNewEntity`) | fills non-nullable DateTime fields with `''`, which the server cannot deserialize -> 'new' in guifad fails for such entities; `FuseDataSourceRoute.entityInsertMethod` swallows the fault (logs, returns undefined) while `entityUpdateMethod` throws | 5 |
+| F-20 | CommonComponents (guifad `EntityTable`) | `entityLayout.tableFields` and `displayLabelPlural` are ignored (all fields shown, entity name as title; depot and todo), field labels work | 5 |
+| F-21 | ReactFrontend (`WidgetHost`) | `getServiceByName`, `getDataSource`, `subscribeEvent`, `allignWidgetNavPanelLeft` throw 'not implemented'; a widget calling its own service must get URL and token itself (todo module: `tryGetModuleBaseUrl` + token in the UnitOfWork defaults) | 4 |
 
 ## Proposals for UniversalBFF (collected, not implemented)
 
@@ -51,6 +54,15 @@ UniversalBFF = `KornSW/UniversalBFF`, consumed only via NuGet. Never change it; 
 | B-05 | Swagger setup must not fail when package XML docs are missing (or ship a build target in the package that copies them) | `DemoApp.Host.csproj` |
 | B-06 | `SinglePortfolioDefinitionProvider` sets `_AutoAppendModuleUrls = true` in both branches | source review |
 | B-07 | Module providers are called frontend-first; a backend provider that migrates its DB runs after its module description was registered (ordering not documented) | demo |
+| B-08 | `UniversalBFF.AspHost` 1.1.1 pulls vulnerable packages (`Microsoft.AspNetCore.Authentication.Negotiate` 10.0.8, `Microsoft.OpenApi` 2.4.1, `System.Security.Cryptography.Pkcs` 9.x); the demo overrides them directly |
+| B-09 | `RegisterUjmwServiceEndpoint` registers the service as DI singleton **per contract type**: two modules with the same contract (e.g. FUSE `ISchemaProvider`) share one instance -> every `/{module}/api/v1/store/GetSchemaRoot` answers with the schema registered last (also the User Management!). Needs a keyed registration per route. Demo workaround: module-specific schema contracts |
+
+## Step 2a - module with own frontend (2026-12-19)
+
+DemoApp module `todo` (user request): own React widget 'My Tasks' (FUSE datasource, own UJMW service
+`ITodoService`, filter in the use case state, command to the `guifad` table use case), EF Core on LocalDB
+(`UShellDemo.Todo`). Found B-09 (schema endpoints of all modules answered with the last registered schema
+-> shell crashed with 'No DataSource for entityName Person') and F-19..F-21.
 
 ## Step 2 - package decisions (2026-12-19)
 
