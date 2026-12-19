@@ -8,7 +8,7 @@ Old, unrelated local changes were parked on `archive/old-local-changes-2026-12-1
 |------|-------|--------|
 | 0 | Park old local changes, create `modernization` branches | done (2026-12-19) |
 | 1 | Integrate PR #4 (rene-preidel) into CommonComponents | done (2026-12-19) – merged into `modernization`, tsc + build green; PR stays open on GitHub until `modernization` goes to master |
-| 1.1 | Clean up DemoApp, use full UniversalBFF feature set | in progress – part 1 done (2026-12-19): DemoApp rebuilt as UniversalBFF host + `depot` module (FUSE + declarative guifad) + User Management OOB module, runs on http://localhost:5300; open: run local ReactFrontend/CommonComponents against it, ComponentsShowcase module |
+| 1.1 | Clean up DemoApp, use full UniversalBFF feature set | in progress (2026-12-19): DemoApp = UniversalBFF via NuGet (`UniversalBFF.AspHost`/`ModuleContract`/`OobModules.UserManagement` 1.1.1) + `depot` module (FUSE + declarative guifad), http://localhost:5300; local shell dev mode against it: `ushell-ts` `npm run start:demo` (http://localhost:3000, sources of CommonComponents/ModuleBase); open: ComponentsShowcase module |
 | 2 | Clean up / update packages consistently | open |
 | 3 | Project structure (webpack, tailwind, tests) in ReactFrontend + CommonComponents | open |
 | 4 | Bugs / debt / performance in ReactFrontend | open |
@@ -17,17 +17,34 @@ Old, unrelated local changes were parked on `archive/old-local-changes-2026-12-1
 
 ## Findings from the DemoApp (to be handled in the named steps)
 
-UniversalBFF = `KornSW/UniversalBFF` (used read-only, local branch `kornsw-master`; no changes there).
+UniversalBFF = `KornSW/UniversalBFF`, consumed only via NuGet. Never change it; collect proposals below.
 
 | # | Where | Finding | Step |
 |---|---|---|---|
-| F-01 | CommonComponents | guifad sends filter operator `=` (EntitySchemaService, DataSourceService, LogicUtils, RelationEditor); FUSE contract is `==` (`FieldOperators.Equal`) -> `GetEntityRefs` fails on master-detail navigation | 5 (blocking for demo) |
-| F-02 | CommonComponents | `applySorting` crashes on `null` result (no error handling when a FUSE call fails) -> whole shell shows "Unexpected Application Error" | 5 |
+| F-01 | CommonComponents, ModuleBase | guifad sent filter operator `=`; FUSE contract is `==` -> `GetEntityRefs` failed on master-detail navigation | **fixed** 2026-12-19 (`FieldOperators` constants, legacy `=` normalized before sending) |
+| F-02 | CommonComponents | failed FUSE calls were not detected (UJMW answers HTTP 200 + `fault`), `applySorting` crashed on `null` -> whole shell crashed | **fixed** 2026-12-19 (`FuseRequestError`, null-safe/non-mutating sort/filter/paging, Table column filters combined) |
 | F-03 | ReactFrontend (bundle 3.2.32) | after logon inside the login iframe the complete shell is rendered inside the iframe; reload fixes it | 4 |
 | F-04 | UniversalBFF (handoff) | third-party modules cannot bind datastores to the primary UI token source (UB-25); demo uses `PrimaryUiTokenSourceBinder` workaround | handoff |
 | F-05 | UniversalBFF (handoff) | every module must normalize JTokens and resolve module-relative datastore URLs itself (copied from UserManagement) | handoff |
 | F-06 | UniversalBFF (handoff) | `BffStartupArgs.CreateDefault` internal; parameterless ctor sets dummy resolvers that disable discovery; custom hosts must copy package XML docs or swagger fails | handoff |
 | F-07 | packages | transitive `System.Security.Cryptography.Pkcs` 9.0.4 has known vulnerabilities (via FUSE/EF chain) | 2 |
+| F-08 | CommonComponents (current source) | lookup values are not resolved: table column shows "No Entity", lookup dropdown in the editor is empty (released bundle 3.2.32 still showed the value) - `getLabel` reads the navigation object, which FUSE does not deliver; probable regression (PR #4 dropdown rewrite?) | 5 (next) |
+| F-09 | ReactFrontend | imports CommonComponents via deep paths, mixed `dist/esm` and `dist/cjs` (two module instances) | 3/4 |
+| F-10 | ReactFrontend | `src/index.html` contains a hard-coded `portfolioLocation` (`http://localhost:55702/portfolio`), title placeholder `{{currentVersion}}` is never replaced in dev | 3 |
+| F-11 | ReactFrontend | `FuseDataStore.init` failure ("no SchemaRoot") is an uncaught promise rejection (seen in the nested shell of F-03) | 4 |
+| F-12 | ReactFrontend + CommonComponents | two near-identical copies of the tailwind config (shell and library) | 3 |
+
+## Proposals for UniversalBFF (collected, not implemented)
+
+| # | Proposal | Seen in |
+|---|---|---|
+| B-01 | Official way for a module datastore to use the primary UI logon token (e.g. alias `tokenSourceUid: "primary"`, UB-25/D-17) | `PrimaryUiTokenSourceBinder` in the demo |
+| B-02 | Load the embedded `module.json` centrally: JToken normalization + module-relative datastore/service URLs (currently copied into every module) | `ModuleJsonLoader` in the demo, UserManagement |
+| B-03 | Make `BffStartupArgs.CreateDefault(IConfiguration)` public; parameterless ctor should mean auto-discovery, not dummy resolvers | `DemoApp.Host/Program.cs` |
+| B-04 | `UniversalBFF.AspHost` nuspec (net10.0): `SmartStandards.Logging.Centralized` pinned to 3.4.3 while `Logging.AspSupport` 3.4.4 requires 3.4.4 -> NU1605 for every consumer | `DemoApp.Host.csproj` |
+| B-05 | Swagger setup must not fail when package XML docs are missing (or ship a build target in the package that copies them) | `DemoApp.Host.csproj` |
+| B-06 | `SinglePortfolioDefinitionProvider` sets `_AutoAppendModuleUrls = true` in both branches | source review |
+| B-07 | Module providers are called frontend-first; a backend provider that migrates its DB runs after its module description was registered (ordering not documented) | demo |
 
 ## Notes
 - Step 2: CommonComponents build warns about outdated browserslist data and uses `npx tailwindcss-cli@latest` (deprecated) – address in steps 2/3.
