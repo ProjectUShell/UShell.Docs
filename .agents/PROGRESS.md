@@ -9,7 +9,7 @@ Old, unrelated local changes were parked on `archive/old-local-changes-2026-12-1
 | 0 | Park old local changes, create `modernization` branches | done (2026-12-19) |
 | 1 | Integrate PR #4 (rene-preidel) into CommonComponents | done (2026-12-19) – merged into `modernization`, tsc + build green; PR stays open on GitHub until `modernization` goes to master |
 | 1.1 | Clean up DemoApp, use full UniversalBFF feature set | **done** (2026-12-19): UniversalBFF via NuGet only; modules `depot` (FUSE + declarative guifad) and `showcase` (React bundle embedded in the module assembly, all CommonComponents) + User Management OOB; shell dev mode `npm run start:demo` (+ `--env moduleDev=<key>@<url>` for bundle dev servers) |
-| 2 | Clean up / update packages consistently | open |
+| 2 | Clean up / update packages consistently | done, **awaiting review** (2026-12-19) - see section 'Step 2 - package decisions' |
 | 3 | Project structure (webpack, tailwind, tests) in ReactFrontend + CommonComponents | open |
 | 4 | Bugs / debt / performance in ReactFrontend | open |
 | 5 | Bugs / debt / performance in CommonComponents | open |
@@ -35,6 +35,10 @@ UniversalBFF = `KornSW/UniversalBFF`, consumed only via NuGet. Never change it; 
 | F-12 | ReactFrontend + CommonComponents | two near-identical copies of the tailwind config (shell and library) | 3 |
 | F-13 | CommonComponents | `InputField` with `inputType='decimal'` and `unit` shows only the unit, not the value (showcase, Inputs page) | 5 |
 | F-14 | CommonComponents | `showNotification(..., 'Success')` is rendered red (showcase, Overlays page) | 5 |
+| F-15 | PortfolioDescription (.NET tests) | `LoadAggregatedModuleDescription_HandlesHttpErrorAndInvalidJson` fails when run together with the other tests (static `PortfolioExtensions.HttpClientFactory` shared between tests), passes alone | 3 |
+| F-16 | FUSE-fx 3.1.1 (external) | `SchemaCache` reports EF identity keys as `dbGeneratedIdentity=false` and `maxLength 4000` for int fields (3.0.2: true / 0) -> guifad shows the Id as editable field; DemoApp stays on 3.0.2 | report to FUSE-fx |
+| F-17 | npm `ushell-portfoliodescription` 4.1.2 (published) | package.json starts with a UTF-8 BOM -> webpack cannot parse it; shell and CC pin 4.1.1 (identical content) until a fixed version is published | publish |
+| F-18 | npm `ushell-common-components` (published 1.3.42) | ships Tailwind **2** CSS (15 MB, all classes) because the build used `tailwindcss-cli`; fixed in the repo (Tailwind 3 CLI, 74 KB) - takes effect with the next publish. Modules that relied on 'every class exists' may lose styles then | publish (note for module authors) |
 
 ## Proposals for UniversalBFF (collected, not implemented)
 
@@ -47,6 +51,28 @@ UniversalBFF = `KornSW/UniversalBFF`, consumed only via NuGet. Never change it; 
 | B-05 | Swagger setup must not fail when package XML docs are missing (or ship a build target in the package that copies them) | `DemoApp.Host.csproj` |
 | B-06 | `SinglePortfolioDefinitionProvider` sets `_AutoAppendModuleUrls = true` in both branches | source review |
 | B-07 | Module providers are called frontend-first; a backend provider that migrates its DB runs after its module description was registered (ordering not documented) | demo |
+
+## Step 2 - package decisions (2026-12-19)
+
+User decisions: React stays 18 (18.3.1; React 19 later as a coordinated step with all modules - singleton sharing),
+Tailwind stays 3.4.19 (v4 migration in step 3 together with the central config), TypeScript 5.9 (not 7).
+
+- ModuleBase.JS, PortfolioDescription/js: TypeScript 5.9, prettier 3, tslint removed (deprecated; `lint` = `tsc --noEmit`),
+  fusefx-* aligned (modeldescription 2.0.22, repositorycontract 3.0.2 = same content as 0.5.16); PortfolioDescription/js
+  dropped its unused fusefx-modeldescription dependency.
+- CommonComponents.JS: removed unused/legacy packages (react-scripts, raw-loader, react-resizable, fs-extra + copy-dev.js,
+  tailwindcss-cli, cross-env, css-/style-/postcss-loader); CSS built with the Tailwind 3 CLI (15 MB -> 74 KB);
+  old CRA playground (src/demo, DemoOverview, MyComponent) excluded from the library build (decision about it: step 3);
+  ushell-portfoliodescription 1.x -> 4.1.1; peer react ^18.3.1. Major updates NOT done (decide in step 5/6 together with
+  chart library consolidation): recharts 2 -> 3, react-apexcharts 1 -> 2.
+- ReactFrontend/ushell-ts: babel removed (entry is `src/index.ts`), build tools moved to devDependencies, react/react-dom
+  to dependencies; webpack 5.114, webpack-cli 7, webpack-dev-server 6, css-loader 7, style-loader 4, postcss-loader 8,
+  react-router-dom 7, uuid 14. Remaining audit findings are build-time only (css-what via html-webpack-plugin) or come
+  from the published CC 1.3.42 (glob via tailwindcss-cli).
+- .NET: PortfolioDescription: AuthTokenHandling 6.0.7 (nuspec was still at 3.0.4), PortfolioHosting.Mvc net8 uses the
+  ASP.NET Core framework reference instead of the vulnerable 2.2 packages (nuspec: frameworkReferences), MSTest 4.
+  DemoApp: EF Core 10.0.16, patched transitive packages (Pkcs, Negotiate, OpenApi) referenced directly; EF/ASP.NET 11.x
+  not used (would need net11, UniversalBFF is net10); FUSE-fx stays 3.0.2 (F-16).
 
 ## Notes
 - Step 2: CommonComponents build warns about outdated browserslist data and uses `npx tailwindcss-cli@latest` (deprecated) – address in steps 2/3.
