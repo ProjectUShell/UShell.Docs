@@ -68,7 +68,7 @@ The shell bundle must run unchanged under every host. Requirements:
 
 ### Status quo
 - H-1: `App.tsx` reads `meta[name="portfolioLocation"]`, otherwise `pickBasePath() + "portfolio"`. `ushell-ts/webpack.config.js` uses `publicPath: ""`.
-- H-3: `UShellBundleFileProvider` (`UShell.FrontendBundle/dotnet/src/FrontendBundle.Mvc/`) replaces the exact string `<base href="/"/>` and appends the `portfolioLocation` meta at the same place. It only works because the built `index.html` is minified to that exact form; the source `ushell-ts/src/index.html` contains `<base href="/" />`. UniversalBFF's own `EmbeddedBundleFileProvider` (used for module bundles) already uses a regex.
+- H-3: `UShellBundleFileProvider` (`UShell.FrontendBundle/dotnet/src/FrontendBundle.Mvc/`) replaces the exact string `<base href="/"/>` and appends the `portfolioLocation` meta at the same place; it replaces the title via the regex `<title>[a-zA-Z0-9.-/ ()]*</title>`. The release tooling replaces `{{currentVersion}}` in the title. Since the `modernization` shell the source `ushell-ts/src/index.html` contains the exact form `<base href="/"/>` and documents this contract; webpack's own HTML minifier (webpack >= 5.10x, `experiments.html`) is switched off because it strips the attribute quotes (F-26) - check the built `index.html` after every webpack/html-webpack-plugin update. UniversalBFF's own `EmbeddedBundleFileProvider` (used for module bundles) already uses a regex.
 - H-6: no cache headers are set for the shell bundle; behavior depends on the host defaults.
 - H-7: implemented in `UShellBundleFileProvider` (comment with DLL and JS version).
 

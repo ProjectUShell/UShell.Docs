@@ -165,5 +165,5 @@ shell runtime (mock `PortfolioManager` & co. with `vi.mock`); every fixed bug ge
 
 - Coding and structure guidelines: `guidelines.md` in the repository (atomic design, PascalCase components, Tailwind).
 - Folders `src/[Move2LayoutDescription]` and `src/[Move2Logging]` mark code that is planned to move into separate packages. Do not extend them; ask before moving.
-- Versioning is driven by the KVU tooling in `vers/` (`versioninfo.json`). The `version` in `package.json` is not the published version. Never edit `vers/changelog.md`.
+- Versioning is driven by the KVU tooling in `vers/` (`versioninfo.json`). The `version` in `package.json` is not the published version. `vers/changelog.md` (KVU, https://github.com/KornSW/VersioningUtil): every commit adds its changes under `## Upcoming Changes` (replace `*(none)*`), one ` - ` line each; prefix `New Feature:` (minor) or `Breaking Change:` (major), plain lines count as patch. Never edit the head or the version history - `kvu.exe` moves the entries into a new version section on release.
 - Every change to the widget contract must also be reflected in `LocalWidgetHost`.
