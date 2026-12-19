@@ -25,6 +25,7 @@ back here.
 | [`.agents/skills/ushell-hosting`](.agents/skills/ushell-hosting/SKILL.md) | Hostability contract of shell and module bundles, canonical module layout, delivery via UniversalBFF, static hosting, FrontendBundle.Mvc, WebView |
 | [`.agents/skills/ushell-shell-runtime`](.agents/skills/ushell-shell-runtime/SKILL.md) | Layer requirements for the ReactFrontend harness, consolidated status |
 | [`.agents/skills/ushell-common-components`](.agents/skills/ushell-common-components/SKILL.md) | Layer requirements for CommonComponents |
+| [`.agents/skills/ushell-design-guidelines`](.agents/skills/ushell-design-guidelines/SKILL.md) | Visual design rules, the 4 looks, primary color, density, dark mode, semantic tokens, product CI description, user customizing |
 | [`.agents/skills/ushell-module-development`](.agents/skills/ushell-module-development/SKILL.md) | Building new modules and module bundles from scratch |
 | [`.agents/skills/ushell-legacy-integration`](.agents/skills/ushell-legacy-integration/SKILL.md) | Evolving and integrating legacy implementations, findings from earlier generations |
 | [`.agents/skills/ushell-design-debt`](.agents/skills/ushell-design-debt/SKILL.md) | Inventory of known design debt and undocumented conventions of the productive implementation (`DD-xx`) |

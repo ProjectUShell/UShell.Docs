@@ -149,21 +149,24 @@ Decided 2026-11-06:
 
 ## Styling: Tailwind 4 and the U-Shell theme
 
-- **One source of design tokens:** `src/styles/theme.css` of CommonComponents (published as
-  `ushell-common-components/dist/theme.css`): Tailwind-4 `@theme` with every color as CSS variable
-  (`--color-content`, `--color-contentDark`, `--color-prim5`, ...) and the dark variant
-  (`@custom-variant dark` = class `dark` on `<html>`). No `tailwind.config.js` anywhere.
+- **Design rules, looks and customizing:** see skill `ushell-design-guidelines` (4 looks, primary color,
+  density, dark mode, semantic tokens, CI description of a product).
+- **Token names:** `src/styles/theme.css` (`dist/theme.css`): Tailwind-4 `@theme inline`, every token points to a
+  CSS variable; dark variant (`@custom-variant dark` = class `dark`). No `tailwind.config.js` anywhere.
+- **Token values:** `src/styles/looks.css` (`dist/looks.css`): the looks, density and light/dark values -
+  imported **once, by the page only** (shell, playground), never by module bundles.
 - **Base rules** (Tailwind-3 compatibility: gray border default, button cursor; scrollbars; `.Unit`):
   `src/styles/base.css` (`dist/base.css`) - imported **once, by the shell only**.
 - **The shell compiles the one full stylesheet** (`ushell-ts/src/styles/shell.css`): `@import "tailwindcss"`
-  + theme + base, `@source` over its own sources and the CommonComponents. CommonComponents no longer
+  + theme + looks + base, `@source` over its own sources and the CommonComponents. CommonComponents no longer
   injects CSS as a side effect of `import ... from 'ushell-common-components'`.
 - **Module bundles generate only their own utilities:** `tailwindcss/theme` + `tailwindcss/utilities`
   (layers) + `theme.css`, `@source "./"`; no preflight, no base rules (they would reset the shell).
   Reference: `js/DemoApp.Todo/src/todo.css` in UShell.DemoApp.
-- Prefer the semantic tokens (`bg-content dark:bg-contentDark`, `border-contentBorder`, ...) over fixed
-  palette colors, so a customer theme (runtime override of the CSS variables) applies to modules too.
-  The token set itself is reworked in step 6 (customizing strategy).
+- Use the semantic tokens (`bg-surface`, `text-fg-muted`, `border-border`, `bg-primary`, `h-control`, ...) - no
+  palette colors, no `dark:` pairs. Legacy tokens (`bg-content dark:bg-contentDark`, `prim1..11`, ...) still work and
+  follow the look, but are deprecated; components are migrated group by group (step 6.2).
+- Tailwind 4 has no `bg-opacity-*` / `text-opacity-*`: use `bg-black/50`, `text-fg/65`.
 - Hosts without Tailwind can use the precompiled `dist/ushell-common-components.css`.
 - Look up components and their variants in the playground of the repository (`npm run demo`, documented examples with source code) and, inside the shell, in the showcase module of UShell.DemoApp.
 

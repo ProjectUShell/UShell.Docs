@@ -13,7 +13,7 @@ Old, unrelated local changes were parked on `archive/old-local-changes-2026-12-1
 | 3 | Project structure (webpack, Tailwind, tests) of ReactFrontend and CommonComponents | done (2026-12-19) - see section 'Step 3 - project structure' |
 | 4 | Bugs / debt / performance in ReactFrontend | done, **awaiting review** (2026-12-19) - see section 'Step 4 - shell review' |
 | 5 | Bugs / debt / performance in CommonComponents | done, uncommitted (review) - see section 'Step 5' |
-| 6 | Improve + extend CommonComponents, customizing strategy | **in progress** - 6.0 done, see section "Step 6" |
+| 6 | Improve + extend CommonComponents, customizing strategy | **in progress** - 6.0 done, 6.1 waiting for review, see section "Step 6" |
 
 ## Findings from the DemoApp (to be handled in the named steps)
 
@@ -80,7 +80,7 @@ Decisions (user, 2026-12-19):
 - int64 in number inputs: as is (number, string only beyond 2^53).
 - Schema editor: removed (the real one is SmartStandards/FUSE-fx.ModelDesigner).
 
-### 6.0 Clean-up (done, uncommitted)
+### 6.0 Clean-up (done, committed CC `613c636`)
 Removed: `components/schema-editor/**` (+ its playground section), empty `shell-layout/tailwind.config.ts`,
 `components/UShellLayout.tsx` (counter demo), `data/GenericFuseFxRepositoryConnector.ts` (empty),
 `shell-layout/MenuBuilder.tsx` (copy of the shell's), `ComponentFactory.tsx`.
@@ -90,7 +90,30 @@ Still unreachable (19 files) - decided in their groups: `ModalOld` (G2), `Table/
 `ResizeableTable`, `StringFilter` (G5), `dashboard/*` (G8), `FuseDatasource` + `FuseConnector` (G7, legacy FUSE
 access), `PowerIcon`, `FolderIdcon`, `ClipboardIcon`, `HomeIcon` (G9), `UtilityFunctions` (debug hooks, G1).
 
-### 6.1 Design foundation & customizing (next)
+### 6.1 Design foundation & customizing (done, uncommitted - waiting for review)
+Agreed concept (user, 2026-12-19): 4 looks + primary color + density + dark mode; 3 ways to configure
+(CSS, product CI description, user in the shell settings). Skill: `ushell-design-guidelines`.
+- CC `src/styles/theme.css` = token NAMES only (`@theme inline` -> CSS variables): semantic colors (`surface`,
+  `fg-muted`, `primary`, `danger-subtle`, ...), sizes (`h-control`, `rounded-panel`, `shadow-overlay`, ...),
+  helpers `ushell-input`, `ushell-focus`; all legacy tokens (`content*`, `prim1..11`, `bg1..14`, `menu*`, ...) mapped
+  onto the new values (they follow look and mode now).
+- CC `src/styles/looks.css` (new, `dist/looks.css`) = the VALUES: looks `business` (default), `dense`, `minimal`,
+  `soft`; `--ushell-primary` (default `#0f6cbd`) with derived shades via `color-mix`; density; status colors;
+  light/dark resolution, also for nested scopes. Imported only by the page (shell, playground, all-in-one CSS),
+  never by module bundles -> modules always follow the shell (verified: module bundle contains no values).
+- CC `src/theming/UShellTheme.ts`: `applyUShellTheme`, `getAppliedUShellTheme`, `resolveUShellTheme`, `ushellLooks`,
+  `ushellPrimaryColors`, `UShellCiDescription` (+ 6 tests). `ShellSettings` got `look`, `density`, `primaryColor`.
+- Shell settings menu (cog wheel): look, primary color (8 proposals + free color), density, reset; hidden when the
+  CI description says `allowUserCustomizing: false`. `ShellLayout` prop `ciDescription`.
+- Shell: `PortfolioLoader.loadCiDescription` loads the portfolio's `ciDescriptionUrl` (relative to the portfolio,
+  logos relative to the CI file; errors only warn); CI logo wins over the portfolio logo.
+- Fixed on the way: Tailwind-3 `bg-opacity-*`/`text-opacity-*` leftovers (Tailwind 4 ignores them): the dropdown
+  click catcher painted the whole page black, modal backdrops were opaque, the modal header red; the vertical shell
+  layout forced `white-space: nowrap` onto all widget content (texts did not wrap).
+- DemoApp showcase: new page "Theme" (all 4 looks side by side with primary color, density and dark preview, token list).
+- Browser check: settings menu, look/color/density switching, persistence, dark mode, theme page, depot pages - no
+  console errors.
+- Not yet migrated: the components themselves still use legacy/palette classes -> done group by group in 6.2.
 ### 6.2 Groups: G1 basics (button, inputs, selects, tooltip) - G2 overlays/feedback - G3 navigation (+ keyboard, C-76) - G4 layout - G5 table - G6 forms - G7 guifad - G8 reports/charts/kanban/dashboard - G9 icons
 ### 6.3 New components for administrative software (user selects/prioritizes; spec first)
 

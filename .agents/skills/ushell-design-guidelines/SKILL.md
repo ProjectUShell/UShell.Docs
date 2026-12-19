@@ -1,0 +1,120 @@
+---
+name: ushell-design-guidelines
+description: Visual design rules and the theming/customizing contract of U-Shell (CommonComponents 2.x) - the four look presets (business, dense, minimal, soft), the configurable primary color, density and dark mode, the semantic Tailwind tokens a module or component must use (bg-surface, text-fg-muted, border-border, bg-primary, h-control, rounded-control, shadow-overlay, ushell-input, ...), how a product sets its corporate identity (portfolio ciDescriptionUrl), how users change it in the shell settings, and the split of theme.css (token names, for every bundle) and looks.css (values, only the page). Load whenever writing or restyling UI of a module or of CommonComponents, when a product needs its own colors/branding, or when deciding which CSS classes a widget may use. Usually together with ushell-module-development or ushell-common-components.
+---
+
+# U-Shell design guidelines and theming
+
+Status: CommonComponents 2.0.0 (`modernization`, step 6.1, 2026-12-20).
+
+## 1. Principles
+
+- U-Shell targets **administrative software** (HR, payroll, tax, banking, insurance): dense data,
+  long sessions, keyboard users. Calm surfaces, clear hierarchy, readable tables, visible focus.
+- **One source of design values.** Components and modules never hard-code colors, radii, shadows or
+  control sizes. They use the semantic tokens below; the look, the primary color, the density and
+  dark mode then apply everywhere - also to modules written by others.
+- **Configurable, not forked.** A product chooses a look and its primary color; users may change
+  them unless the product forbids it. Nobody copies or patches CSS of CommonComponents.
+
+## 2. What can be customized
+
+| Setting | Values | Mechanism |
+|---|---|---|
+| Look | `business` (default, Fluent-like), `dense` (Carbon-like: compact, square, underlined fields), `minimal` (Linear-like: hairlines), `soft` (shadcn-like: rounded, soft shadows) | attribute `data-ushell-look` |
+| Primary color | any CSS color, default `#0f6cbd` (blue); hover, pressed, subtle background, link text and the dark-mode variants are derived with `color-mix()` | variable `--ushell-primary` |
+| Density | `normal`, `compact` (smaller controls, gaps, paddings) | attribute `data-ushell-density` |
+| Color mode | light, dark | class `dark` |
+
+A look differs ONLY in token values (colors, radius, shadows, border style, control height, font).
+It never changes the structure or behavior of a component.
+
+All four can be set on `<html>` (whole page) or on any container (nested scope, e.g. a preview);
+nested scopes inherit what they do not set themselves.
+
+### Three ways to set them
+
+1. **Product (corporate identity):** the portfolio references a JSON file via `ciDescriptionUrl`
+   (relative to the portfolio json). The shell loads it at start; missing or broken files only log
+   a warning.
+   ```json
+   {
+     "look": "dense",
+     "primaryColor": "#107c41",
+     "density": "compact",
+     "colorMode": "light",
+     "allowUserCustomizing": true,
+     "logoUrlLight": "logo-light.svg",
+     "logoUrlDark": "logo-dark.svg"
+   }
+   ```
+   `colorMode` is the default until the user picks one. `allowUserCustomizing: false` hides look,
+   color and density in the shell settings (light/dark stays a user choice). Logos are relative to
+   the CI file and win over `logoUrlLight/Dark` of the portfolio.
+2. **User:** cog wheel in the top bar -> Look, Primary color (8 proposals + free color), Density,
+   "Reset to product defaults". Stored in `localStorage['ShellSettings']`.
+3. **Code / CSS:** `applyUShellTheme({ look, primaryColor, density, colorMode }, element?)` of
+   `ushell-common-components`; or plain CSS, e.g. `:root { --ushell-primary: #6b3fc7; }`.
+
+Resolution order: defaults < CI description < user (unless forbidden): `resolveUShellTheme(ci, user)`.
+
+## 3. Tokens to use
+
+Colors (follow look, primary color and dark mode by themselves - **no `dark:` pairs needed**):
+
+| Group | Tokens (`bg-*`, `text-*`, `border-*`, ...) |
+|---|---|
+| Surfaces | `canvas` (page), `surface` (panels, cards, tables), `surface-raised` (menus, dialogs), `surface-sunken` (table heads, toolbars), `nav` (side navigation), `topbar`, `hover`, `selected` |
+| Lines & text | `border`, `border-strong`, `input`, `input-border`, `fg`, `fg-muted`, `fg-subtle` |
+| Primary | `primary`, `primary-hover`, `primary-active`, `primary-fg` (text on primary), `primary-subtle` (tinted background, selected rows), `primary-subtle-hover`, `primary-text` (links, primary-colored text), `focus` |
+| Status | `success`, `warning`, `danger`, `info` and their `*-subtle` backgrounds (badges: `bg-success-subtle text-success`) |
+| Overlay | `overlay` (modal backdrop) |
+
+Sizes and shapes: `h-control` (control height), `px-control-x`, `text-control`, `rounded-control`,
+`rounded-panel`, `shadow-panel`, `shadow-overlay`, `p-panel`, `gap-gap`.
+
+Helpers: `ushell-input` (frame of input-like controls: outlined or underlined depending on the
+look), `ushell-focus` (visible keyboard focus, e.g. `focus-visible:ushell-focus`).
+
+Example (button, field, badge):
+```tsx
+<button className='h-control rounded-control bg-primary px-control-x text-control text-primary-fg
+  hover:bg-primary-hover focus-visible:ushell-focus'>Save</button>
+<input className='ushell-input h-control px-control-x text-control outline-none focus:ushell-focus' />
+<span className='rounded-control bg-danger-subtle px-1.5 text-xs text-danger'>Blocked</span>
+```
+
+### Do / don't
+
+- Do: semantic tokens; `text-fg-muted` for secondary text; status colors only for status.
+- Don't: Tailwind palette colors for UI chrome (`bg-gray-100`, `text-blue-600`), hex values,
+  `dark:` pairs for things the tokens already cover, own shadows/radii.
+- Legacy tokens (`bg-content dark:bg-contentDark`, `prim1..11`, `bg1..14`, `menu*`, `navigation*`,
+  `table*`, ...) still work and follow the look, but are deprecated for new code.
+
+## 4. Files and who imports what
+
+| File (`ushell-common-components/dist/`) | Content | Imported by |
+|---|---|---|
+| `theme.css` | token NAMES for Tailwind 4 (`@theme inline`, pointing to CSS variables), dark variant, `ushell-input`/`ushell-focus` | every Tailwind build: shell AND module bundles |
+| `looks.css` | the VALUES: the four looks, density, status colors, resolution of light/dark | only the page (the shell, a stand-alone host, the playground) |
+| `base.css` | base rules (page background/text/font, default border color, scrollbars) | only the page |
+| `ushell-common-components.css` | precompiled all-in-one for hosts without Tailwind | hosts without Tailwind |
+
+Module bundles therefore contain no theme values and always follow the shell they run in, also
+if they were built against another CommonComponents version.
+
+Module CSS:
+```css
+@import 'tailwindcss/theme' layer(theme);
+@import 'tailwindcss/utilities' layer(utilities);
+@import 'ushell-common-components/dist/theme.css';
+@source './';
+```
+
+## 5. Reference
+
+- Live comparison of all looks (with primary color, density and dark preview) and the token list:
+  module `showcase` of UShell.DemoApp, page "Theme".
+- Implementation: `src/styles/theme.css`, `src/styles/looks.css`, `src/theming/UShellTheme.ts` of
+  UShell.CommonComponents.JS.
