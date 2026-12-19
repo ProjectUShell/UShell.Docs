@@ -12,7 +12,7 @@ Old, unrelated local changes were parked on `archive/old-local-changes-2026-12-1
 | 2 | Clean up / update packages consistently | done (2026-12-19) - see section 'Step 2 - package decisions' |
 | 3 | Project structure (webpack, Tailwind, tests) of ReactFrontend and CommonComponents | done (2026-12-19) - see section 'Step 3 - project structure' |
 | 4 | Bugs / debt / performance in ReactFrontend | done, **awaiting review** (2026-12-19) - see section 'Step 4 - shell review' |
-| 5 | Bugs / debt / performance in CommonComponents | open |
+| 5 | Bugs / debt / performance in CommonComponents | done, uncommitted (review) - see section 'Step 5' |
 | 6 | Improve + extend CommonComponents, customizing strategy | open |
 
 ## Findings from the DemoApp (to be handled in the named steps)
@@ -33,18 +33,18 @@ UniversalBFF = `KornSW/UniversalBFF`, consumed only via NuGet. Never change it; 
 | F-10 | ReactFrontend | `src/index.html` contains a hard-coded `portfolioLocation` (`http://localhost:55702/portfolio`), title placeholder `{{currentVersion}}` is never replaced in dev | **fixed** step 4 (no baked portfolioLocation in production; title placeholder kept for the release, "dev" in the dev server; see F-26) |
 | F-11 | ReactFrontend | `FuseDataStore.init` failure ("no SchemaRoot") is an uncaught promise rejection (seen in the nested shell of F-03) | **fixed** step 4 (boot chain with error handling; a failing datastore is reported and left out) |
 | F-12 | ReactFrontend + CommonComponents | two near-identical copies of the tailwind config (shell and library) | 3 |
-| F-13 | CommonComponents | `InputField` with `inputType='decimal'` and `unit` shows only the unit, not the value (showcase, Inputs page) | 5 |
-| F-14 | CommonComponents | `showNotification(..., 'Success')` is rendered red (showcase, Overlays page) | 5 |
+| F-13 | CommonComponents | `InputField` with `inputType='decimal'` and `unit` shows only the unit, not the value (showcase, Inputs page) | fixed (step 5) |
+| F-14 | CommonComponents | `showNotification(..., 'Success')` is rendered red (showcase, Overlays page) | fixed (step 5) |
 | F-15 | PortfolioDescription (.NET tests) | `LoadAggregatedModuleDescription_HandlesHttpErrorAndInvalidJson` fails when run together with the other tests (static `PortfolioExtensions.HttpClientFactory` shared between tests), passes alone | 3 |
 | F-16 | FUSE-fx 3.1.1 (external) | `SchemaCache` reports EF identity keys as `dbGeneratedIdentity=false` and `maxLength 4000` for int fields (3.0.2: true / 0) -> guifad shows the Id as editable field; DemoApp stays on 3.0.2 | report to FUSE-fx |
 | F-17 | npm `ushell-portfoliodescription` 4.1.2 (published) | package.json starts with a UTF-8 BOM -> webpack cannot parse it; shell and CC pin 4.1.1 (identical content) until a fixed version is published | publish |
 | F-18 | npm `ushell-common-components` (published 1.3.42) | ships Tailwind **2** CSS (15 MB, all classes) because the build used `tailwindcss-cli`; fixed in the repo (Tailwind 3 CLI, 74 KB) - takes effect with the next publish. Modules that relied on 'every class exists' may lose styles then | publish (note for module authors) |
 | F-19 | FUSE-fx `SchemaCache` + CommonComponents | a non-nullable `DateTime` (`TodoItem.CreatedAt`, DB default) is reported as `required: false`, so `EntitySchemaService.createNewEntity` sets `null`, which the server cannot deserialize -> 'new' fails for such entities (guifad too); `FuseDataSourceRoute.entityInsertMethod` swallows the fault (logs, returns undefined) while `entityUpdateMethod` throws | 5 (+ report to FUSE-fx) |
-| F-20 | CommonComponents (guifad `EntityTable`) | `entityLayout.tableFields` and `displayLabelPlural` are ignored (all fields shown, entity name as title; depot and todo), field labels work | 5 |
+| F-20 | CommonComponents (guifad `EntityTable`) | `entityLayout.tableFields` and `displayLabelPlural` are ignored (all fields shown, entity name as title; depot and todo), field labels work | fixed (step 5) |
 | F-21 | ReactFrontend (`WidgetHost`) | `getServiceByName`, `getDataSource`, `subscribeEvent`, `allignWidgetNavPanelLeft` throw 'not implemented'; a widget calling its own service must get URL and token itself (todo module: `tryGetModuleBaseUrl` + token in the UnitOfWork defaults) | **fixed** step 4 (`getServiceByName` via module `services`, `getDataSource` via module `datasources`, `subscribeEvent` returns an unsubscribe function, `allignWidgetNavPanelLeft` = true). The todo module keeps its workaround until the released shell bundle contains it |
 | F-22 | ReactFrontend | circular import `PortfolioManager` -> `WorkspaceManager` -> `LogonPage` -> `App.tsx` (`pickBasePath`) -> `PortfolioManager`; `App.tsx` also runs code at import time (`globalWorkspaceManager`) | **fixed** step 4 (`basePath.ts`, `bootstrap.tsx`; App.tsx has no import-time side effects) |
 | F-23 | ReactFrontend | `MenuBuilder` passed `mapDynamic` as object instead of array - with target ES5 the loop silently did nothing, with ES2020 it crashed. Fixed in step 3 (array + `ArgumentMapper` accepts a single entry); menu labels are still run through `mapDynamic` and log 'dont know the channel' for every plain label | **fixed** step 3/4 (labels are only mapped when they contain a channel `://`) |
-| F-24 | CommonComponents | arbitrary values reference CSS variables that are defined nowhere (`--primary-200..800`, `--editor`), e.g. in `InputField` focus/hover borders | 5/6 |
+| F-24 | CommonComponents | arbitrary values reference CSS variables that are defined nowhere (`--primary-200..800`, `--editor`), e.g. in `InputField` focus/hover borders | fixed (step 5) |
 | F-25 | CommonComponents (guifad) | layouts from JSON are plain objects, the defaults of the `EntityLayout` class never apply; `EntityFormInner` crashed without `partitions` (todo 'All Tasks (table)') and would hide all fields without `dislpayRemainingFields`. Fixed in step 3 (+ regression test); a general normalization of layout descriptions belongs to step 5 | 5 |
 | F-26 | ReactFrontend (regression of the step 2 webpack update) | webpack 5.114 minifies html assets itself (`experiments.html: "auto"`) and strips attribute quotes: the built `index.html` had `<base href=/>`, the hosting (UShell.FrontendBundle) only rewrites the literal `<base href="/"/>` -> behind the BFF neither base path nor portfolioLocation would be set | **fixed** step 4 (`optimization.minimizeOptions.html: false`, HtmlWebpackPlugin minify keeps quotes) |
 | F-27 | ReactFrontend | after signing in/out the datastores kept the state of the start (schemas need the token): after an in-page login all FUSE datasources were missing until reload | **fixed** step 4 (datastores are reloaded when the sign-in state changes, the workspace waits for it) |
@@ -62,6 +62,102 @@ UniversalBFF = `KornSW/UniversalBFF`, consumed only via NuGet. Never change it; 
 | B-07 | Module providers are called frontend-first; a backend provider that migrates its DB runs after its module description was registered (ordering not documented) | demo |
 | B-08 | `UniversalBFF.AspHost` 1.1.1 pulls vulnerable packages (`Microsoft.AspNetCore.Authentication.Negotiate` 10.0.8, `Microsoft.OpenApi` 2.4.1, `System.Security.Cryptography.Pkcs` 9.x); the demo overrides them directly |
 | B-09 | `RegisterUjmwServiceEndpoint` registers the service as DI singleton **per contract type**: two modules with the same contract (e.g. FUSE `ISchemaProvider`) share one instance -> every `/{module}/api/v1/store/GetSchemaRoot` answers with the schema registered last (also the User Management!). Needs a keyed registration per route. Demo workaround: module-specific schema contracts |
+
+## Step 5 - CommonComponents review (2026-12-19, done - waiting for review)
+
+Review of `src` (23k lines) in three parts (guifad, data layer, generic UI). Findings `C-xx`; status
+`fixed` = done in step 5, `open` = still to do, `decide` = needs a user decision.
+48 files are not reachable from `src/index.tsx` (e.g. `schema-editor/*`, `Table/*`, `Table2`,
+`ResizableTable`, `dashboard/*`, `FuseConnector`, `ObjectGraphDataSource*` (reachable), ...) - **decide**,
+nothing deleted yet.
+
+DemoApp: module bundles copy `module.json` in an `afterEmit` hook (webpack warned about an asset outside
+`output.path`). **After publishing CC 2.0.0:** `npm uninstall copy-webpack-plugin` in both module folders
+(npm cannot resolve the tree before) and `npm install` (lockfile gets ushell-common-components).
+
+Verification (step 5): CC typecheck 0 errors, Vitest 28 files / 126 tests, library build, playground build
+(`npm run demo:build`); shell and both demo modules typecheck/build/tests against CC packed as 2.0.0;
+browser against the DemoApp: depot list/detail/lookups/relations, todo (widget and table), showcase
+(inputs, navigation, overlays) without console errors.
+Found while testing and fixed: Count without filter is rejected by FUSE-fx (`countFilter`); FUSE schemas
+have no FK indices -> `EntitySchemaService.getFields` falls back to the field of the same name;
+`showDialog`/`showDialog2` default sizes (80% x 40%) were never applied and are no longer passed
+(dialogs fit their content as before); Kanban playground demo used a stale state closure.
+Notes for consumers: see the CC changelog (`Breaking Change:` lines of step 5). FUSE-fx: required
+non-nullable DateTime (F-19) still to be reported there.
+
+### Data layer (`src/data`, `src/utils`)
+| ID | Finding | Status |
+|---|---|---|
+| C-01 | `crypto.randomUUID` only in secure contexts: dropdowns, tables, inputs, notifications crash on plain http (intranet) | fixed |
+| C-02 | LocalStore delete kept ONLY the deleted record (`records = records.splice(...)`) | fixed |
+| C-03 | LocalStoreDataSourceManager: all entity types shared one storage key | fixed |
+| C-04 | new records without key were "identical" (insert overwrote the previous new record); `compareDeep` crashed on null, compared one-way | fixed |
+| C-05 | composite keys: `entity(...)` called as function, keys named `key01`/`key11` vs `key_1` | fixed |
+| C-06 | ObjectGraphDataSource: delete of unknown entity removed the last record; total = page length; ids sorted as text (duplicate ids); running numbers > 9 | fixed |
+| C-07 | parent filter without parent key returns an empty filter -> all children of all parents shown; FK index name used as field name | fixed |
+| C-08 | client sorting crashed for every type except exact `int32` and on null values | fixed |
+| C-09 | client filtering: `negate` ignored, case-sensitive field names (match everything), string operators crash on null, missing arrays crash | fixed |
+| C-10 | CSV export: loops up to 1000 pages against FUSE (`total` never 0); no quoting/escaping, formula injection, columns misaligned, fixed file name | fixed |
+| C-11 | date-only values shift by one day (`toISOString` = UTC) in forms and `convertToString` | fixed |
+| C-12 | int64 parsed to `BigInt` -> `JSON.stringify` throws on save; `parseInt` for decimals in `EntityFormInner` truncates 12.5 -> 12 | fixed |
+| C-13 | `getErrors`: required number '' passes, `double` not numeric, case-sensitive range checks, 5 console.log per keystroke | fixed |
+| C-14 | `getRecord` not implemented for route patterns 'method'/'route' | fixed |
+| C-15 | entity refs: `total: 1000` hard-coded, `limit: 10` without paging (lookups cut at 10) | fixed |
+| C-16 | `createServiceProxy` is "thenable" (`await proxy` posts `/Then` and hangs), symbol keys throw, empty bodies throw | fixed |
+| C-17 | FuseConnector without fault handling (legacy, only used by `guifad/FuseDatasource`) | decide (legacy, only used by `guifad/FuseDatasource`, both unreachable from the index) |
+| C-18 | delete returns the raw envelope (always truthy -> "Deletion successful" when nothing was deleted); insert swallowed faults (F-19) | fixed |
+| C-19 | ObjectGraphDataSourceManager: missing schema not detected, logs of the whole graph | fixed |
+| C-20 | `clone` truncates labels (`substring(0, marker.length)`), crashes on null label | fixed |
+| C-21 | unguarded `JSON.parse` of persisted/external data (LocalStore, LocalWidgetHost, knownValues, filters) | fixed |
+| C-22 | FuseDataStore: `init` hides the real error (401/500) behind 'no SchemaRoot'; static synchronous `getTokenMethod` shared by all stores of shell and modules, header `Authorization: null`; `post` mutates the caller's body; negative int64 | fixed |
+| C-23 | LocalStore `getRecords` ignored filter/sort/paging and returned the internal array; `getEntityRefs` label 'hi'; insert resolved `undefined` | fixed |
+
+### guifad
+| ID | Finding | Status |
+|---|---|---|
+| C-30 | **F-20**: `EntityTable1` dropped `layoutDescription`/`classNameBgToolbar` when a QueryClient exists (always in the shell) -> tableFields, labels, layouts ignored; columns memo without layout | fixed |
+| C-31 | new `QueryClient` on every render (cache lost, table remounts, reload on every click) | fixed (EntityTable, reports) |
+| C-32 | displayLabel/displayLabelPlural never shown (breadcrumb, structure navigation) | fixed |
+| C-33 | paging, column filters, hidden columns and saved queries leak across entities (same instance) | fixed |
+| C-34 | Table row selection stored as index: wrong highlight after delete/paging/tree mode; double-click opens `records[i]` of the unfiltered list | fixed |
+| C-35 | create modal rebuilds the new entity on every render (typed values lost) | fixed |
+| C-36 | Guifad resets navigation on every parent render (`rootNode` literal); related record race without error handling; state mutation in updater | fixed |
+| C-37 | universal search appends filters (AND of all searches), empty search keeps the filter | fixed |
+| C-38 | page number not reset on page size/filter/sort change (empty pages) | fixed |
+| C-39 | filter editor mutates the applied filter, delete without re-render | fixed |
+| C-40 | EntityFormGroup: nested partitions without `fields` crash, lookups in nested columns lost | fixed |
+| C-41 | known values crash without schema root, JSON.parse per cell | fixed |
+| C-42 | booleans render empty, dates raw/1.1.1970 in tables | fixed |
+| C-43 | EntityForm: unsaved edits (uow) never restored, wrong data source guessed; modal Ok skips validation | fixed |
+| C-44 | delete/clone/export without error handling | fixed |
+| C-45 | PreviewTable refetches on every render, races | fixed |
+| C-46 | LookUpSelect capped at 200 refs, crash on null labels | fixed |
+| C-47 | Table: resize uses unordered columns, expand state by index; tree mode O(n^2) per render and mutates records; console.log in hot paths | fixed |
+| C-48 | **F-13** unit input showed no value (`toLocaleString`), `step` = number of decimals | fixed |
+| C-49 | **F-19** insert faults swallowed (now thrown, callers notify); root cause in FUSE-fx schema (required=false for non-nullable DateTime) | CC part fixed, FUSE handoff |
+
+### Generic UI (`_Atoms`, `_Molecules`, `_Organisms`, shell-layout, report)
+| ID | Finding | Status |
+|---|---|---|
+| C-60 | **F-14** success notification red (unconditional `bg-red-400`); notifications overlap, no aria-live | fixed |
+| C-61 | MultiPanelLayout crashes when tabs are moved/dragged (index out of range); one global storage key for all instances; empty side panels; context menu stays open | fixed |
+| C-62 | VerticalMenu crashes on folders without children (whole sidebar) | fixed |
+| C-63 | localStorage parsed without guards during render (shell settings/menu state) -> app does not start | fixed |
+| C-64 | reports: errors show "Loading" forever, new QueryClient per render, editor mutates definitions, `splice(i)` deletes all following reports | fixed |
+| C-65 | Dropdown: Escape listener added on every render and never removed (`window` vs `document`) | fixed |
+| C-66 | GlobalElementsContainer: needs `#root2`, drops elements added before mount, 8 console.log | fixed |
+| C-67 | Modal3/Dialog: size props ignored, content clipped, TDZ crash, no dialog role/Escape/focus, div buttons | fixed |
+| C-68 | HorizontalMenu dropdown stays open (state mutated) | fixed |
+| C-69 | EntitySelection "Select" checks the function instead of the selection | fixed |
+| C-70 | AccordionMenu renders nothing without initial key; SearchBar clears search on blur | fixed |
+| C-71 | TabControl active tab by index (blank after close), content without key | fixed |
+| C-72 | DropdownSelect: Escape opens, stale filter, Enter on empty list; DropdownMultiSelect logs every mouse move, paste compare, clipboard on http | fixed |
+| C-73 | KanbanBoard mutates caller cards, stale drag target | fixed |
+| C-74 | AppBreadcrumb (CC) does not update; menu filter ignores collapsed folders | fixed |
+| C-75 | Tooltip (public export) side effects in render, stale closures | fixed |
+| C-76 | nested interactive content (dropdowns/buttons inside `<button>` in TopBar); keyboard access of menus, tabs, accordion | nested buttons fixed; keyboard access -> step 6 |
+| C-77 | TreeView fires selection callbacks on every parent render; global DOM queries | fixed |
 
 ## Versioning (user decision 2026-12-19)
 

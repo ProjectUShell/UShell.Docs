@@ -100,9 +100,22 @@ Target duties of every transport (FUSE and service proxy alike):
 - never parse, store or renew tokens itself,
 - keep the public response shapes stable (`{ return, fault }` for the service proxy).
 
-### Status quo
-- `FuseDataStore.getTokenMethod` is a static, synchronous token getter. Additional body/header args are factories.
-- `createServiceProxy(baseUrl, headersFactory?, additionalBodyPropertiesFactory?)` returns `{ return: null, fault }` for any non-OK response, without 401 handling or retry.
+### Status quo (2.0.0)
+- `FuseDataStore.getTokenMethod` is a static, synchronous token getter shared by all stores of shell and
+  modules; a store can take precedence with its own provider (`setTokenProvider(fn)` or the optional 8th
+  constructor argument). No `Authorization` header is sent without a token. Additional body/header args are factories.
+- `FuseDataStore.init()`/`getSchemaRoot()` throw `SchemaRootLoadError` (url, status, cause) - show it, don't compare strings.
+- FUSE data sources: insert/update/delete reject with the fault; delete resolves `true` only if every
+  requested key was deleted (`false` = partially/not deleted). `Count` always gets a filter (`countFilter`,
+  FUSE-fx rejects null). Without paging, `getEntityRefs` returns the backend default (500) with the real total.
+- FUSE-fx schemas usually contain only the primary key index: a relation's `foreignKeyIndexName` is then
+  the name of the foreign key field. `DataSourceService` and `EntitySchemaService.getFields` resolve the
+  index first and fall back to the field of that name. A parent without key yields a match-nothing filter.
+- int64 values travel as strings (never `BigInt`); dates of type `date` are calendar days (`YYYY-MM-DD`,
+  no UTC conversion).
+- `createServiceProxy(baseUrl, headersFactory?, additionalBodyPropertiesFactory?)` returns `{ return: null, fault }` for any non-OK, empty or non-JSON response, without 401 handling or retry; the proxy is not thenable.
+- Storage access goes through `src/_Utilities/SafeStorage.ts` (never throws, corrupt JSON -> default).
+- Ids: `newGuid()` from `src/utils/Guid.ts`, never `crypto.randomUUID` directly (only available in secure contexts).
 
 ### Refactoring & compatibility
 - UB-20: add optional async token callback and `onUnauthorized` hook next to the existing parameters. Existing callers keep working unchanged.
