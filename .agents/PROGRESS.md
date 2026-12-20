@@ -290,6 +290,13 @@ The value of CC lies in binding data sources (FUSE-fx) easily. G5 in three parts
   examples), SavedFilters; DataSourceTable example "Advanced filter and saved filters". Showcase "Data binding":
   persons with advanced filter and saved filters (browser: Nationality in Austria/France = 3, Not = 37, total 40,
   against the real FUSE backend; no console errors).
+- Follow-up (user: the former guifad allowed several filters as tags): advanced filters are a list -
+  "Filter" adds one (popover "New filter", "Add" disabled until complete), each filter is a chip
+  ("Filter n", click = edit with "Remove"/"Apply", x = remove), all combined with AND. Hook: `advancedFilters`,
+  `add/update/remove/setAdvancedFilters`, `advancedFilterDescriptions`, option `defaultAdvancedFilters` (the
+  single-filter API of part 1 was replaced, it was never published). `SavedFilters`: `current` takes a list,
+  `onApply(parts, name)` returns the parts (one chip each, as the QueryLibrary tags). CC 248 tests; docs
+  checked in the browser (edit chip, new filter, chips, no console errors).
 - Next (part 2): `LogicalExpressionEditor` / `LogicalExpressionTree` / `QueryLibrary` as shells in `_deprecated`
   on the new builder; EntityTable on DataSourceTable; Table/PreviewTable/ReportTable on DataTable; Table2,
   ResizableTable x2, components/Table/* as shells.

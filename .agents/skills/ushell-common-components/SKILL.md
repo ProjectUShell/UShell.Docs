@@ -133,11 +133,13 @@ Target duties of every transport (FUSE and service proxy alike):
   `expression`, `total`).
 - AND / OR filters: `FilterBuilder` (fields from `filterFieldsOf(columnsFromSchema(...))`, lookups via
   `lookupOptionsLoader(manager, entity)`) returns a FUSE `LogicalExpression`; in a table use
-  `<DataSourceTable advancedFilter savedFilters />` instead of an own builder. The tree model
+  `<DataSourceTable advancedFilter savedFilters />` instead of an own builder - it holds several filters
+  (one chip each, combined with AND; hook: `advancedFilters`, `addAdvancedFilter`, ...). The tree model
   (`filterGroupToExpression` / `expressionToFilterGroup`) is the only place that maps UI operators to FUSE
   operators - do not build such predicates by hand. `describeExpression` gives the chip text.
 - Saved filters: `SavedFilters` / `loadSavedFilters` - storage key `QueryLib_<entity>`, value
-  `{ name: LogicalExpression[] }` (the format of the former guifad QueryLibrary; keep it).
+  `{ name: LogicalExpression[] }` (the format of the former guifad QueryLibrary; keep it). Every array entry
+  is one filter (one chip); `onApply` returns the parts, do not merge them into one filter.
 
 ### Refactoring & compatibility
 - UB-20: add optional async token callback and `onUnauthorized` hook next to the existing parameters. Existing callers keep working unchanged.
