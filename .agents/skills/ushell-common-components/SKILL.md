@@ -222,6 +222,14 @@ Decided 2026-11-06:
   units, limits, partitions -> sections; `sectionsAs` cards / tabs / accordion / plain; `columns`; `validate` for
   own rules; `onSaved`). Own layouts: `useDataSourceForm` + `SchemaFieldControl` inside `FormField`. Describe
   fields in schema / layout, not in form code; required comes from the schema (layout can only add it).
+  A given unsaved record: `record` + `isNew`. guifad `EntityForm` / `EntityFormModal` / `EntityFormInner` are
+  shells over these (same props) - use `DataSourceForm` in new code.
+- Mass edit: `DataSourceTable massEdit` (+ `selectionMode='multiple'`, optional `massEditFields`) -> "Edit
+  selected"; `MassEditDialog` / `massUpdateRecords` for own UIs. Only fields with setability flag 4 (batch
+  update); uses `IDataSource.massupdateByKeys` / `massupdate` when `getCapabilities()` reports
+  `supportsMassupdate`, otherwise saves record by record. Errors stay in the dialog (never silent fallback).
+- `DateInput type='datetime-local'` accepts server strings (7 fraction digits, Z / offset) via
+  `toDateTimeInputValue`; pass them unchanged.
 - Foreign keys / lookups: `LookupSelect` (dataSource or dataSourceManager + entityName) - never load all entries
   into a `Select`. Lists of values: `Select multiple copyPaste`. Few visible multi choices: `CheckboxGroup`.
 - Links that look like buttons: `Button href` (navigation, downloads) - actions stay `<button>`.

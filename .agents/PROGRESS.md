@@ -48,6 +48,7 @@ UniversalBFF = `KornSW/UniversalBFF`, consumed only via NuGet. Never change it; 
 | F-25 | CommonComponents (guifad) | layouts from JSON are plain objects, the defaults of the `EntityLayout` class never apply; `EntityFormInner` crashed without `partitions` (todo 'All Tasks (table)') and would hide all fields without `dislpayRemainingFields`. Fixed in step 3 (+ regression test); a general normalization of layout descriptions belongs to step 5 | 5 |
 | F-26 | ReactFrontend (regression of the step 2 webpack update) | webpack 5.114 minifies html assets itself (`experiments.html: "auto"`) and strips attribute quotes: the built `index.html` had `<base href=/>`, the hosting (UShell.FrontendBundle) only rewrites the literal `<base href="/"/>` -> behind the BFF neither base path nor portfolioLocation would be set | **fixed** step 4 (`optimization.minimizeOptions.html: false`, HtmlWebpackPlugin minify keeps quotes) |
 | F-27 | ReactFrontend | after signing in/out the datastores kept the state of the start (schemas need the token): after an in-page login all FUSE datasources were missing until reload | **fixed** step 4 (datastores are reloaded when the sign-in state changes, the workspace waits for it) |
+| F-28 | FUSE-fx | `EfRepository` mass update methods set `JsonElement` values unchanged (exception over web services) | open, issue text in `external-issues/` (FUSE-fx not changed) |
 
 ## Proposals for UniversalBFF (collected, not implemented)
 
@@ -335,7 +336,7 @@ The value of CC lies in binding data sources (FUSE-fx) easily. G5 in three parts
   00:00, layout `showTimePortion: false` = date only; F-19: issue text for FUSE-fx in `external-issues/` (no change
   in FUSE-fx).
 
-### 6.2 G6a (controls and shells) - uncommitted
+### 6.2 G6a (controls and shells) - committed (CC d57be5c, Docs 5b8ead6)
 
 - New: `LookupSelect` (binding: getEntityRefs, open-time loading, server search with delay, "Load more", labels
   of unloaded selected keys via `in` on the single key, fixed filter, onCreateNew, multiple + copyPaste),
@@ -354,7 +355,7 @@ The value of CC lies in binding data sources (FUSE-fx) easily. G5 in three parts
   Inputs (shell), depot person form; no console errors.
 - Next: G6b.
 
-### 6.2 G6b (DataSourceForm) - uncommitted
+### 6.2 G6b (DataSourceForm) - committed (CC 671ac58, DemoApp c64464d, Docs 6c99700)
 
 - New in `src/binding/`: `schemaFields.ts` (`fieldsFromSchema`: kind per FUSE type / layout / known values /
   lookups, required = schema OR layout true, setability flags 1/2, keys never updatable, hides identities,
@@ -371,6 +372,39 @@ The value of CC lies in binding data sources (FUSE-fx) easily. G5 in three parts
   error above the fields; fix belongs to FUSE-fx (see `external-issues/`).
 - Tests 281, typecheck, build, docs build green; Todo + Showcase against the packed 2.0.0.
 - Next: G6c (guifad forms on DataSourceForm, legacy shells, mass update).
+
+### 6.2 G6c (guifad forms, legacy shells, mass update) - uncommitted
+
+- guifad `EntityForm` / `EntityForm1` / `EntityFormInner` / `EntityFormModal`: same props, now on
+  `useDataSourceForm` + `DataSourceForm` (sections, lookups, validation, server errors). Kept: dirty / setDirty,
+  onSaved with the saved record, top toolbar (toolbarItems, discard, edit, save, Ctrl+S) / bottom (Cancel / Ok),
+  type selection for several data sources (new records only), unit of work. Style props ignored.
+  `EntityFormInner` stays controlled (writes into the given entity, onChange, onValidationChanged);
+  `convertNumberInput` kept.
+- Unit of work: only unsaved edits are stored (`editingEntity`, `editingIsCreation`), cleared after save /
+  discard, restored only for the same record (key) - before, a new record in guifad showed the values of the
+  last viewed record (found in the browser, test added).
+- `useDataSourceForm`: option `isNew` for a given record (insert, setability on creation).
+- Shells in `src/_deprecated/`: `UForm`, `UForm1` (InputField already on the new controls), `EntityFormGroup`,
+  `LookUpSelect` (now over `LookupSelect`); the old paths in `guifad/_Molecules` re-export them.
+- Mass update: ModuleBase `IDataSource.massupdateByKeys?` / `massupdate?` (1.1.0, unpublished); FUSE route and
+  body data sources implement them (`MassupdateByKeys`, `Massupdate`); `schemaFields`: `settableOnBatchUpdate`
+  (flag 4); `MassEditDialog` + `massUpdateRecords` (bulk with `supportsMassupdate`, else record by record with
+  progress and failure count; scope "all records of the filter" only with bulk); `DataSourceTable`
+  `massEdit` / `massEditFields` ("Edit selected", toast, reload).
+- `DateInput` datetime-local / month: strings from servers (7 fraction digits, `Z` / offset) were rejected by
+  the input and showed empty (BFF user dialog: Created / Last Logon) - new `toDateTimeInputValue`, tests.
+- Docs: page "Mass edit" (6 examples, props, guidelines). Showcase "Data binding": "Edit selected" on the
+  accounts.
+- **F-28 (FUSE-fx):** `EfRepository.MassupdateByKeys` (also `MassupdateBySearchExpression` /
+  `MassupdateByLinqFilter`) sets the `JsonElement` values of `fields` without conversion -> exception over UJMW.
+  depot reports `SupportsMassupdate`, so "Edit selected" in the showcase shows the server error (nothing
+  changed). Issue text in `external-issues/`; FUSE-fx unchanged.
+- Checks: tests 291, typecheck, build, docs build green; Todo + Showcase tsc/build against the packed 2.0.0
+  (+ ModuleBase 1.1.0). Browser: docs Mass edit (all examples), legacy EntityForm page; shell: depot person form
+  edit + save (server checked, reverted), todo new record (empty, validation, discard), BFF user dialog
+  (timestamps, cancel), showcase mass edit dialog; no console errors.
+- Next: G7 (guifad: templates, structure navigation, relations).
 
 ### 6.2 Remaining groups: G5c - G6 forms - G7 guifad - G8 reports/charts/kanban/dashboard - G9 icons
 ### 6.3 New components for administrative software (user selects/prioritizes; spec first)
