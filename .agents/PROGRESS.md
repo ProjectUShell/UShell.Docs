@@ -418,7 +418,7 @@ The value of CC lies in binding data sources (FUSE-fx) easily. G5 in three parts
   combobox up to 50 entries, `[...]` search dialog above, threshold overridable in the layout; (4) spec
   summary as skill reference; (5) order G7a -> G7b -> G7c.
 
-### 6.2 G7a (guifad anatomy and navigation) - uncommitted
+### 6.2 G7a (guifad anatomy and navigation) - committed (CC a0e11c7, Docs d894260)
 
 - `Guifad1` (engine behind `Guifad`, `GuifadFuse`, `GuifadModule`) rebuilt after the 2025 anatomy, same props:
   two-line breadcrumbs, side panel (`SplitPane`, collapsible, width stored) with the tabs Structure / Stack, main
@@ -448,6 +448,26 @@ The value of CC lies in binding data sources (FUSE-fx) easily. G5 in three parts
 - Checks: tests 297 (6 new for the engine), typecheck, build, docs build green; Todo + Showcase tsc/build against
   the packed 2.0.0. Browser: docs page (dive, stack, ascend, parts), shell depot Person -> Addresses (dive,
   stack, ascend); no console errors.
+
+### 6.2 G7b (guifad search list and details) - uncommitted
+
+- `DataTable`: `selectionStyle='row'` (no checkbox column; click / Ctrl / Shift like a file explorer, ↑ ↓ select
+  the next row, Shift extends) and `activeStyle='strong'` (current row inverted, selected rows subtle).
+- `EntityTable` (guifad list): `selectionStyle` default 'row' (user decision: no checkboxes in guifad lists;
+  'checkbox' still possible), current row strong when exactly one row is selected; dummy rows "No items
+  exist." / "Only 1 item allowed here." (`maxRecords={1}`, insert blocked when reached); with several
+  `dataSourcesForm` the insert button is a menu of the types and `onCreateRecord(type)`; a host without current
+  record no longer clears the selection (multi-selection in guifad). `EntityTable1` exported.
+- `Guifad1`: levels reached over a 1:1 relation (`ObjectGraphNode.relationKind`) limit the list to one record
+  (while the parent filter is on); typed insert; details pseudo-modal - Escape goes back to the search list (not
+  from popups; asks when dirty). Main panel is a named region (was a second `main` landmark).
+- BFF user management and todo tables now select by row as well (EntityTable default).
+- Docs: DataTable "Row selection (GuiFAD lists)" and "activeStyle='strong'" + props; Guifad page: section
+  "Search list" (empty, 1:1, insert with type) and keyboard rows.
+- Checks: tests 303 (6 new), typecheck, build, docs build green; Todo + Showcase tsc/build against the packed
+  2.0.0. Browser: docs (selection, multi-selection, arrows, Escape with a real key press, 1:1, typed insert),
+  shell depot (row selection, Shift range -> no current, details, Escape), BFF users table; no console errors.
+- Next: G7c (1:1 embedded / 1:0..1 checkbox, lookups with [...] search dialog, referrer nodes).
 
 ### 6.2 Remaining groups: G5c - G6 forms - G7 guifad - G8 reports/charts/kanban/dashboard - G9 icons
 ### 6.3 New components for administrative software (user selects/prioritizes; spec first)

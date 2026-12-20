@@ -243,6 +243,8 @@ Decided 2026-11-06:
   (`GuifadBreadcrumbs`, `GuifadStructureTree`, `GuifadStack`, `GuifadMiniDetails`, `GuifadSubItemsList`,
   `subEntitiesOf`); the tree only changes the side panel, diving / ascending changes the level and the
   navigation state per level is kept in the unit of work. Old navigation parts: `_deprecated/guifad`.
+  guifad lists (`EntityTable`) select by row (click current, Ctrl / Shift multi, no checkboxes; `DataTable`
+  `selectionStyle='row'` + `activeStyle='strong'`), show the GuiFAD dummy rows, and `maxRecords={1}` for 1:1.
 - Workspaces: `PageHeader` on top, `SplitPane` for master/detail, `MultiPanelLayout` for guifad-like side panels.
 - Positioning (tooltips, menus, lists) uses `@floating-ui/react`; overlays render in a portal.
 - Developer documentation: `npm run demo` (http://localhost:3010), source `src/demo/docs/`. A new or reworked
