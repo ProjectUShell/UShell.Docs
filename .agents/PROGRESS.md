@@ -326,6 +326,34 @@ The value of CC lies in binding data sources (FUSE-fx) easily. G5 in three parts
   legacy Table overflowing its parent, guifad toolbar wrapping in narrow panels.
 - Open: DateTime columns show date + time (the former table showed the date only) - for G7 (guifad).
 
+### 6.2 G6 forms - plan (decided 2026-12-20)
+
+- Three parts with own review: G6a controls and shells, G6b `DataSourceForm` / `useDataSourceForm` /
+  `fieldsFromSchema`, G6c guifad forms on DataSourceForm (+ legacy shells) and mass update.
+- Decisions: names `DataSourceForm`, `useDataSourceForm`, `fieldsFromSchema`, `LookupSelect`; ModuleBase 1.1.0
+  gets optional mass update members (`massupdateByKeys?`, `massupdate?` by filter); DateTime shows no time at
+  00:00, layout `showTimePortion: false` = date only; F-19: issue text for FUSE-fx written for the user (no change
+  in FUSE-fx).
+
+### 6.2 G6a (controls and shells) - uncommitted
+
+- New: `LookupSelect` (binding: getEntityRefs, open-time loading, server search with delay, "Load more", labels
+  of unloaded selected keys via `in` on the single key, fixed filter, onCreateNew, multiple + copyPaste),
+  `CheckboxGroup`, `controls/clipboard.ts` (`copyToClipboard`, `splitValueList`).
+- Select (multiple): `copyPaste` / `valueSeparator`, `showSelectedOnlyToggle`, status line (aria-live).
+- Gaps closed: Button `href` (link), Switch `invalid` / `required`, Drawer `dismissible`.
+- Shells: `DropdownMultiSelect` (Select; same props + handle), `MultiSelect` (CheckboxGroup), `MultiSelectFilter`
+  (CheckboxGroup + Button). `InputField` / `GuidInputField` render TextInput / TextArea / Button / IconButton
+  (TextInput / TextArea got deprecated `legacyStyleType` / `legacyBgClassName`). Paths unchanged (only the
+  index exports them; no deep imports by modules). BoolInputField was already on Select (DropdownSelect).
+- Dates: datetime at 00:00 shows the date only; `columnsFromSchema` honors the field layout date/time portions.
+- F-13 confirmed fixed (showcase: "4250.5 EUR", test in InputField.test.tsx).
+- Tests: 270 (18 new: `controls/forms.controls.test.tsx`, `binding/lookupSelect.test.tsx`); typecheck, build,
+  docs build green; Todo + Showcase tsc/build against the packed 2.0.0. Browser: docs LookupSelect (labels,
+  paging 5/10/64, server search, fixed filter, create new), CheckboxGroup, legacy InputField page, showcase
+  Inputs (shell), depot person form; no console errors.
+- Next: G6b.
+
 ### 6.2 Remaining groups: G5c - G6 forms - G7 guifad - G8 reports/charts/kanban/dashboard - G9 icons
 ### 6.3 New components for administrative software (user selects/prioritizes; spec first)
 

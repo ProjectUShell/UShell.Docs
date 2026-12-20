@@ -201,7 +201,7 @@ Decided 2026-11-06:
 
 - New code uses the design system controls from the index: `Button`, `IconButton`, `MenuButton`, `SplitButton`,
   `Popover`, `Tooltip`, `FormField`, `TextInput`, `TextArea`, `NumberInput`, `DateInput`, `Checkbox`, `Switch`,
-  `RadioGroup`, `Select`, `Spinner`, and for overlays/feedback `Dialog`, `Drawer`, `confirmDialog()`,
+  `RadioGroup`, `CheckboxGroup`, `Select`, `Spinner`, and for overlays/feedback `Dialog`, `Drawer`, `confirmDialog()`,
   `showToast`, `Alert`, `ProgressBar`, and for navigation `Tabs`, `NavMenu`, `Accordion`, `Breadcrumb`,
   `SearchInput`, `Pagination`, `TreeView`, and for layout `Card`, `Toolbar`, `PageHeader`, `SplitPane`
   (`ResizeHandle`), `Divider`, `EmptyState`, `Skeleton`, and for records `DataTable` (source: `src/controls/`). Put inputs into a `FormField` (label, description,
@@ -218,6 +218,12 @@ Decided 2026-11-06:
   `aria-label`, use `storageKey` for everyday tables, `rowActions` for row commands (no buttons in cells),
   `getChildren` for trees. Data sources (FUSE-fx, any `IDataSource`) are bound by `DataSourceTable` /
   `useDataSourceTable` (G5b) - do not hand-roll loading code around `DataTable`.
+- Foreign keys / lookups: `LookupSelect` (dataSource or dataSourceManager + entityName) - never load all entries
+  into a `Select`. Lists of values: `Select multiple copyPaste`. Few visible multi choices: `CheckboxGroup`.
+- Links that look like buttons: `Button href` (navigation, downloads) - actions stay `<button>`.
+- Drawers / dialogs with input that must be saved or discarded: `dismissible={false}`.
+- Deprecated shells (G6a): `DropdownMultiSelect` (-> Select multiple), `MultiSelect` (-> CheckboxGroup),
+  `MultiSelectFilter`; `InputField` renders the new controls but stays legacy API (new forms: G6b DataSourceForm).
 - Widths of input controls: put the width into `className` (`w-56`); the frame drops its default `w-full` then.
 - Workspaces: `PageHeader` on top, `SplitPane` for master/detail, `MultiPanelLayout` for guifad-like side panels.
 - Positioning (tooltips, menus, lists) uses `@floating-ui/react`; overlays render in a portal.
