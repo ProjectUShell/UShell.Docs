@@ -160,7 +160,7 @@ override); full control list in G1; `@floating-ui/react` added (`@tippyjs/react`
 - Checks: CC typecheck, 167 tests, build, demo:build; shell tsc, 46 tests, build and both modules against a packed
   CC 2.0.0; browser: dialog with select inside (Escape order, focus return), confirm, toasts (dark), alert,
   progress; DemoApp: legacy Modal, showDialog2 (Escape -> Cancel), showNotification - no console errors.
-### 6.2 G3 navigation (done, uncommitted - waiting for review)
+### 6.2 G3 navigation (done, committed CC `d8f2d89`)
 
 - New controls in `src/controls/`: `Tabs`, `NavMenu`, `Accordion`, `Breadcrumb`, `SearchInput`, `Pagination` (+ `pageList`);
   tests in `controls/navigation.test.tsx`; docs section "Navigation" (TreeView moved there, status stable).
@@ -176,12 +176,24 @@ override); full control list in G1; `@floating-ui/react` added (`@tippyjs/react`
 - Docs rule (user, 2026-12-20): every docs page shows all variants, sizes, states and options of its component.
   All G1-G3 pages were expanded. Fixed on the way: TextInput clear button (uncontrolled), TextArea maxRows
   (uncontrolled), DateInput Date objects for month/datetime-local. Open gaps found while documenting (for G6 forms):
-  MenuButton without aria-label passthrough (icon-only trigger has no name), Button without link support (href/as),
+  MenuButton without aria-label passthrough (fixed in G4), Button without link support (href/as),
   Switch without invalid/required, Drawer without a `dismissible` option.
 - Behaviour changes: legacy SubMenus expand inline (no flyout); closing the only open Accordion section does not open the
   next one; SearchBar placeholder "Search".
 
-### 6.2 Remaining groups: G4 layout - G5 table - G6 forms - G7 guifad - G8 reports/charts/kanban/dashboard - G9 icons
+### 6.2 G4 layout (done, uncommitted - waiting for review)
+
+- New controls in `src/controls/`: `Card`, `Toolbar` (overflow menu measured with an invisible copy + ResizeObserver,
+  priority high/normal/low, roving arrow keys), `PageHeader`, `SplitPane` + `ResizeHandle` (WAI-ARIA window splitter),
+  `Divider`, `EmptyState`, `Skeleton` (`LayoutBits.tsx`); tests in `controls/layout.test.tsx`; docs section "Layout"
+  (all variants) incl. a new MultiPanelLayout page (old examples kept under Legacy components).
+- `MultiPanelLayout` modernized in place (API unchanged): tokens, buttons with names for tabs and arrows, splitters with
+  keyboard resizing (from the set size, the panel animates), token context menu. guifad side panels use it, so they
+  follow; Kanban stays for G8.
+- `MenuButton` passes `aria-label` / `title` (gap from G3 closed).
+- Showcase "Navigation & Layout": section "Design system layout".
+
+### 6.2 Remaining groups: G5 table - G6 forms - G7 guifad - G8 reports/charts/kanban/dashboard - G9 icons
 ### 6.3 New components for administrative software (user selects/prioritizes; spec first)
 
 ## Step 5 - CommonComponents review (2026-12-19, done - waiting for review)

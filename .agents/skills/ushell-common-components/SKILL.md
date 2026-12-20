@@ -176,14 +176,17 @@ Decided 2026-11-06:
   `Popover`, `Tooltip`, `FormField`, `TextInput`, `TextArea`, `NumberInput`, `DateInput`, `Checkbox`, `Switch`,
   `RadioGroup`, `Select`, `Spinner`, and for overlays/feedback `Dialog`, `Drawer`, `confirmDialog()`,
   `showToast`, `Alert`, `ProgressBar`, and for navigation `Tabs`, `NavMenu`, `Accordion`, `Breadcrumb`,
-  `SearchInput`, `Pagination`, `TreeView` (source: `src/controls/`). Put inputs into a `FormField` (label, description,
+  `SearchInput`, `Pagination`, `TreeView`, and for layout `Card`, `Toolbar`, `PageHeader`, `SplitPane`
+  (`ResizeHandle`), `Divider`, `EmptyState`, `Skeleton` (source: `src/controls/`). Put inputs into a `FormField` (label, description,
   error, ids and ARIA are wired automatically).
 - Deprecated, still working: `DropdownSelect`, `DropdownButton`, `MultiButton`, `Tooltip2`, `Modal`/`Modal3`,
   `showDialog`/`showDialog2`, `showNotification`, `TabControl`, `Menu`/`Menu1`/`VerticalMenu`/`HorizontalMenu`,
   `SearchBar` and the
   `styleType`/`classNameBg` props of the old inputs (they override the look - avoid them in new code).
 - Keyboard: tabs, menus and accordions use roving tabindex (arrow keys, Home/End); keep one tab stop per widget.
-  The shell menu (shell-layout) is built on `NavMenu`.
+  The shell menu (shell-layout) is built on `NavMenu`. Command rows use `Toolbar` (one tab stop, overflow menu);
+  empty lists show an `EmptyState`, loading content a `Skeleton` with `aria-busy` on the region.
+- Workspaces: `PageHeader` on top, `SplitPane` for master/detail, `MultiPanelLayout` for guifad-like side panels.
 - Positioning (tooltips, menus, lists) uses `@floating-ui/react`; overlays render in a portal.
 - Developer documentation: `npm run demo` (http://localhost:3010), source `src/demo/docs/`. A new or reworked
   component gets a page there: description, examples as `// #region Name` blocks (shown as source), props table,
