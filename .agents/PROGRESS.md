@@ -229,7 +229,7 @@ The value of CC lies in binding data sources (FUSE-fx) easily. G5 in three parts
 - Fixed on the way: a width in `className` of the input controls was ignored (frame `w-full` won) ->
   `withOwnWidth()` in `controlStyles.ts`; `Pagination` page size choice too wide, label wrapped.
 
-### 6.2 G5b FUSE binding (done, uncommitted - waiting for review)
+### 6.2 G5b FUSE binding (done, committed CC `90e72cf`, ModuleBase `f95b3b4`)
 
 - `src/binding/`: `schemaColumns.tsx` (`columnsFromSchema`: FUSE type -> column type, identity label first,
   `systemInternal` hidden unless named, guid primary key hidden by default, labels from FieldLayout or
@@ -258,6 +258,21 @@ The value of CC lies in binding data sources (FUSE-fx) easily. G5 in three parts
   against the depot repositories (the showcase declares no datastore; the shell's data sources are global).
 - Browser check against the real FUSE backend: Kind (enum) and Amount filters, chips, search, lookup filter
   Nationality (`in` over keys), sorting, accounts of the selected person (fixed filter); no console errors.
+
+### 6.2 In between: page navigation for the docs (done, uncommitted - waiting for review)
+
+- User request: long docs pages need a navigation of their sections. New control `TableOfContents`
+  (`src/controls/TableOfContents.tsx`, Navigation group) + hook `useTableOfContents` + `collectTocItems`.
+- Scroll spy measures heading positions against the scroll area (offset 48px), the end of the page marks the last
+  section unless the user just jumped to a visible one; a jump keeps its section until smooth scrolling stopped.
+  Scrolls only its own scroll area (scrollIntoView would move every ancestor). Links are real `#id` links with
+  click handling (the docs use hash routing: no hash update by default).
+- Docs: `DocPage` renders the TOC (sticky aside from `xl`, MenuButton "On this page" below); `Section` ids are slugs,
+  example headings `<section>--<example>`; example previews are `data-toc-ignore`.
+- Tests `controls/tableOfContents.test.tsx` (6). Docs page "TableOfContents" (7 examples).
+- Planned for G5c (user agreed): a modern `FilterBuilder` (AND/OR groups, nesting, negation, typed values from the
+  schema) as "advanced filter" of `DataSourceTable`, `QueryLibrary` on top of it, `LogicalExpressionEditor` /
+  `LogicalExpressionTree` as shells in `_deprecated` (EntityTable and ReportEditor use them).
 
 ### 6.2 Remaining groups: G5c - G6 forms - G7 guifad - G8 reports/charts/kanban/dashboard - G9 icons
 ### 6.3 New components for administrative software (user selects/prioritizes; spec first)

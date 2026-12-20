@@ -213,6 +213,10 @@ Decided 2026-11-06:
   component gets a page there: description, examples as `// #region Name` blocks (shown as source), props table,
   guidelines, keyboard table. Show every variant, size, state and option with its own example - not one sample. Static build: `npm run demo:build` -> `dist-demo/`.
 
+- Long pages (documentation, settings, long forms): `TableOfContents` with `useTableOfContents`; give target
+  headings stable ids, mark embedded areas with own headings `data-toc-ignore`.
+- Docs pages: `Section` and `Example` headings get anchors automatically (`DocPage` shows "On this page").
+
 ## Tests
 
 Vitest + React Testing Library (jsdom) in CommonComponents and the shell: `npm test`,
