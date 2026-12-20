@@ -297,9 +297,34 @@ The value of CC lies in binding data sources (FUSE-fx) easily. G5 in three parts
   single-filter API of part 1 was replaced, it was never published). `SavedFilters`: `current` takes a list,
   `onApply(parts, name)` returns the parts (one chip each, as the QueryLibrary tags). CC 248 tests; docs
   checked in the browser (edit chip, new filter, chips, no console errors).
-- Next (part 2): `LogicalExpressionEditor` / `LogicalExpressionTree` / `QueryLibrary` as shells in `_deprecated`
-  on the new builder; EntityTable on DataSourceTable; Table/PreviewTable/ReportTable on DataTable; Table2,
-  ResizableTable x2, components/Table/* as shells.
+
+### 6.2 G5c part 2 (table migration) - uncommitted
+
+- `EntityTable` (+ `EntityTable1`) on `DataSourceTable`, same props. Toolbar: New / Copy / Delete (confirmDialog,
+  toasts), Export menu (raw / table as CSV / TSV, with the current expression and sorting), `toolbarItems`, tree
+  toggle (`isParent`), parent filter toggle; "Filter" + saved filters (`enableQueryEditor`), search
+  (`enableSearch`, mode 'filter'). Filters persist in `filterByEntityName` as before (old universal search
+  entries dropped). Custom columns (`TableColumn`) via `legacyColumnsToDataTable`; their `renderFilter`
+  expressions become part of the fixed filter. `tableFields` order incl. custom columns (unlisted ones hidden,
+  as before). `reloadTriggerObject` by identity -> reload. No react-query anymore in EntityTable.
+- `Table` (path kept for the BFF UserManagement deep import) = deprecated shell on `DataTable`: TableColumn ->
+  DataTableColumn, client / server sorting (`onSortingParamsChange` = server), server paging only with
+  `pagingParams` + `onPagingParamsChange`, `useClientFilter`, `renderFilter` panels, `expandableRowProps`,
+  `isParent` tree, legacy row ids, `rowHeight` -> density, fills the parent height.
+- `_deprecated`: LogicalExpressionEditor / Tree / RelationEditor / FilterTag / FilterTagBar (FilterBuilder,
+  fields via `legacyFilterFields`), QueryLibrary (SavedFilters), Table2 (Table shell), ResizableTable x2
+  (DataTable), `Table/*` building blocks + hooks (moved unchanged, unused). ReportEditor imports the shells.
+- `PreviewTable`, `ReportTable` render DataTable directly. `DataSourceTable`: `isParent` / `showTree`
+  (`flatTree`), toolbar wraps in narrow tables. `columnsFromSchema`: no grouping for keys / identities.
+- Tests: EntityTable 8 (rewritten for the new UI + stored filters, commands, custom columns, parent filter),
+  Table shell 5, LogicalExpressionTree shell 1; CC 252 tests, typecheck, build, docs build green. Showcase and
+  Todo: tsc + build against the packed 2.0.0 (shell not reinstalled: it uses none of the changed APIs).
+- Browser (shell :3000 with the CC sources, real depot backend): persons table, selection -> relations,
+  Accounts with parent filter (1) and without (40, person labels), todo table + details, BFF UserManagement
+  users (EntityTable), showcase "Data & Tables" (legacy Table: height, ctrl multi selection), docs trees;
+  no console errors. Found and fixed on the way: render loop (onStateChange), ids with thousands separator,
+  legacy Table overflowing its parent, guifad toolbar wrapping in narrow panels.
+- Open: DateTime columns show date + time (the former table showed the date only) - for G7 (guifad).
 
 ### 6.2 Remaining groups: G5c - G6 forms - G7 guifad - G8 reports/charts/kanban/dashboard - G9 icons
 ### 6.3 New components for administrative software (user selects/prioritizes; spec first)

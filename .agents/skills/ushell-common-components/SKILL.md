@@ -131,6 +131,9 @@ Target duties of every transport (FUSE and service proxy alike):
   always check for presence; old data sources lack them.
 - `useDataSourceTable` gives the same binding as a hook (`tableProps` for a `DataTable`, `setFilter`, `reload`,
   `expression`, `total`).
+- guifad `EntityTable` is a `DataSourceTable` with the guifad commands; the guifad `Table` is a deprecated shell on
+  `DataTable` (keep its path: modules deep-import it). New code: `DataTable` / `DataSourceTable`, trees via
+  `isParent` (`flatTree`). The former filter editors live in `src/_deprecated` as shells.
 - AND / OR filters: `FilterBuilder` (fields from `filterFieldsOf(columnsFromSchema(...))`, lookups via
   `lookupOptionsLoader(manager, entity)`) returns a FUSE `LogicalExpression`; in a table use
   `<DataSourceTable advancedFilter savedFilters />` instead of an own builder - it holds several filters
