@@ -177,7 +177,7 @@ Decided 2026-11-06:
   `RadioGroup`, `Select`, `Spinner`, and for overlays/feedback `Dialog`, `Drawer`, `confirmDialog()`,
   `showToast`, `Alert`, `ProgressBar`, and for navigation `Tabs`, `NavMenu`, `Accordion`, `Breadcrumb`,
   `SearchInput`, `Pagination`, `TreeView`, and for layout `Card`, `Toolbar`, `PageHeader`, `SplitPane`
-  (`ResizeHandle`), `Divider`, `EmptyState`, `Skeleton` (source: `src/controls/`). Put inputs into a `FormField` (label, description,
+  (`ResizeHandle`), `Divider`, `EmptyState`, `Skeleton`, and for records `DataTable` (source: `src/controls/`). Put inputs into a `FormField` (label, description,
   error, ids and ARIA are wired automatically).
 - Deprecated, still working: `DropdownSelect`, `DropdownButton`, `MultiButton`, `Tooltip2`, `Modal`/`Modal3`,
   `showDialog`/`showDialog2`, `showNotification`, `TabControl`, `Menu`/`Menu1`/`VerticalMenu`/`HorizontalMenu`,
@@ -186,6 +186,12 @@ Decided 2026-11-06:
 - Keyboard: tabs, menus and accordions use roving tabindex (arrow keys, Home/End); keep one tab stop per widget.
   The shell menu (shell-layout) is built on `NavMenu`. Command rows use `Toolbar` (one tab stop, overflow menu);
   empty lists show an `EmptyState`, loading content a `Skeleton` with `aria-busy` on the region.
+- Tables: `DataTable` takes `records` + `columns` (`key` = property path, `type` formats/aligns/sorts). Server data:
+  pass `total` (server paging) and `manualSorting`, load in `onPagingChange` / `onSortingChange`. Give it an
+  `aria-label`, use `storageKey` for everyday tables, `rowActions` for row commands (no buttons in cells),
+  `getChildren` for trees. Data sources (FUSE-fx, any `IDataSource`) are bound by `DataSourceTable` /
+  `useDataSourceTable` (G5b) - do not hand-roll loading code around `DataTable`.
+- Widths of input controls: put the width into `className` (`w-56`); the frame drops its default `w-full` then.
 - Workspaces: `PageHeader` on top, `SplitPane` for master/detail, `MultiPanelLayout` for guifad-like side panels.
 - Positioning (tooltips, menus, lists) uses `@floating-ui/react`; overlays render in a portal.
 - Developer documentation: `npm run demo` (http://localhost:3010), source `src/demo/docs/`. A new or reworked

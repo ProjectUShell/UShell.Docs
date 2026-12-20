@@ -181,7 +181,7 @@ override); full control list in G1; `@floating-ui/react` added (`@tippyjs/react`
 - Behaviour changes: legacy SubMenus expand inline (no flyout); closing the only open Accordion section does not open the
   next one; SearchBar placeholder "Search".
 
-### 6.2 G4 layout (done, uncommitted - waiting for review)
+### 6.2 G4 layout (done, committed c36b490)
 
 - New controls in `src/controls/`: `Card`, `Toolbar` (overflow menu measured with an invisible copy + ResizeObserver,
   priority high/normal/low, roving arrow keys), `PageHeader`, `SplitPane` + `ResizeHandle` (WAI-ARIA window splitter),
@@ -193,7 +193,43 @@ override); full control list in G1; `@floating-ui/react` added (`@tippyjs/react`
 - `MenuButton` passes `aria-label` / `title` (gap from G3 closed).
 - Showcase "Navigation & Layout": section "Design system layout".
 
-### 6.2 Remaining groups: G5 table - G6 forms - G7 guifad - G8 reports/charts/kanban/dashboard - G9 icons
+### 6.2 G5 table - plan (user, 2026-12-20)
+
+The value of CC lies in binding data sources (FUSE-fx) easily. G5 in three parts, each reviewed and committed:
+- **G5a `DataTable`** (presentational, knows no data source) - done, uncommitted, waiting for review.
+- **G5b FUSE binding:** `columnsFromSchema(entitySchema, entityLayout?)` (FieldSchema/FieldLayout -> columns:
+  types, `systemInternal` hidden, `identityLabel` first, known value ranges as text, lookups resolved via
+  `getEntityRefs`, `filterable`), column filters that build valid FUSE expressions (operator table of the
+  contract: text contains `>=`, starts `|*`, ends `*|`, ranges for numbers/dates, choices as OR subtree / `in`;
+  column filters combined with AND, nothing dropped), `useDataSourceTable(dataSource, options)` (react-query,
+  server paging/sorting/count, search, parent filter, fixed filter), `DataSourceTable` (one-line binding).
+  Docs section "Binding data" (guide "Bind a FUSE-fx repository", examples on `LocalStoreDataSource`, operator
+  table), showcase page against the depot backend. **ModuleBase** (user OK): optional `IDataSource.count?` and
+  `getRecordsBySearchExpression?` (FUSE `Count`, `GetEntitiesBySearchExpression`); the table uses them when
+  present, otherwise the filter path.
+- **G5c migration:** `EntityTable` (same props) on `DataSourceTable`; `Table` (path kept, deep-imported by the BFF
+  UserManagement) and `PreviewTable` / `ReportTable` on `DataTable`; `Table2`, both `ResizableTable` and
+  `components/Table/*` as shells in `_deprecated` (user: shells, not deleted); browser check of guifad in depot
+  and todo and the BFF UserManagement via the old path.
+- Decisions: names `DataTable` / `useDataSourceTable` / `DataSourceTable`; no inline cell editing in G5 (own
+  component in 6.3; mass update via `Massupdate` in G6), no virtualization (FUSE pages on the server), grouping
+  and sum rows belong to the "grouped table" of 6.3.
+
+### 6.2 G5a DataTable (done, uncommitted - waiting for review)
+
+- `src/controls/DataTable.tsx` + pure model `src/controls/dataTableModel.ts` (values and paths, formatting by
+  column type via Intl, compare/sort with empty values last, `nextSorting`, paging, tree flattening,
+  `childrenFromFlatList` / `rootsOfFlatList`, column arrangement and moving). Controlled or uncontrolled sorting,
+  paging, selection and expansion; `total` = server paging, `manualSorting` = server sorting.
+- Keyboard: WAI-ARIA grid (treegrid with `getChildren`), roving tabindex over cells incl. header; header keys
+  Enter/Space sort, Alt+arrows resize, Alt+Shift+arrows move, Alt+Down opens the column filter. Interactive content
+  in cells has tabIndex -1 (one tab stop); `MenuButton` got a `tabIndex` prop for that.
+- Clicks inside a portaled popover bubble through React to the header: the filter wrapper stops them (else sorting).
+- Tests `controls/dataTable.test.tsx` (18). Docs page "DataTable" (section "Data", 25 examples).
+- Fixed on the way: a width in `className` of the input controls was ignored (frame `w-full` won) ->
+  `withOwnWidth()` in `controlStyles.ts`; `Pagination` page size choice too wide, label wrapped.
+
+### 6.2 Remaining groups: G5b/G5c - G6 forms - G7 guifad - G8 reports/charts/kanban/dashboard - G9 icons
 ### 6.3 New components for administrative software (user selects/prioritizes; spec first)
 
 ## Step 5 - CommonComponents review (2026-12-19, done - waiting for review)
