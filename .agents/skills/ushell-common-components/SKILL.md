@@ -170,6 +170,19 @@ Decided 2026-11-06:
 - Hosts without Tailwind can use the precompiled `dist/ushell-common-components.css`.
 - Look up components and their variants in the playground of the repository (`npm run demo`, documented examples with source code) and, inside the shell, in the showcase module of UShell.DemoApp.
 
+## Controls (2.0) and documentation
+
+- New code uses the design system controls from the index: `Button`, `IconButton`, `MenuButton`, `SplitButton`,
+  `Popover`, `Tooltip`, `FormField`, `TextInput`, `TextArea`, `NumberInput`, `DateInput`, `Checkbox`, `Switch`,
+  `RadioGroup`, `Select`, `Spinner` (source: `src/controls/`). Put inputs into a `FormField` (label, description,
+  error, ids and ARIA are wired automatically).
+- Deprecated, still working: `DropdownSelect`, `DropdownButton`, `MultiButton`, `Tooltip2` and the
+  `styleType`/`classNameBg` props of the old inputs (they override the look - avoid them in new code).
+- Positioning (tooltips, menus, lists) uses `@floating-ui/react`; overlays render in a portal.
+- Developer documentation: `npm run demo` (http://localhost:3010), source `src/demo/docs/`. A new or reworked
+  component gets a page there: description, examples as `// #region Name` blocks (shown as source), props table,
+  guidelines, keyboard table. Static build: `npm run demo:build` -> `dist-demo/`.
+
 ## Tests
 
 Vitest + React Testing Library (jsdom) in CommonComponents and the shell: `npm test`,

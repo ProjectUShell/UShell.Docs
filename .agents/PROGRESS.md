@@ -90,7 +90,7 @@ Still unreachable (19 files) - decided in their groups: `ModalOld` (G2), `Table/
 `ResizeableTable`, `StringFilter` (G5), `dashboard/*` (G8), `FuseDatasource` + `FuseConnector` (G7, legacy FUSE
 access), `PowerIcon`, `FolderIdcon`, `ClipboardIcon`, `HomeIcon` (G9), `UtilityFunctions` (debug hooks, G1).
 
-### 6.1 Design foundation & customizing (done, uncommitted - waiting for review)
+### 6.1 Design foundation & customizing (done, committed CC `01f4799`)
 Agreed concept (user, 2026-12-19): 4 looks + primary color + density + dark mode; 3 ways to configure
 (CSS, product CI description, user in the shell settings). Skill: `ushell-design-guidelines`.
 - CC `src/styles/theme.css` = token NAMES only (`@theme inline` -> CSS variables): semantic colors (`surface`,
@@ -114,7 +114,31 @@ Agreed concept (user, 2026-12-19): 4 looks + primary color + density + dark mode
 - Browser check: settings menu, look/color/density switching, persistence, dark mode, theme page, depot pages - no
   console errors.
 - Not yet migrated: the components themselves still use legacy/palette classes -> done group by group in 6.2.
-### 6.2 Groups: G1 basics (button, inputs, selects, tooltip) - G2 overlays/feedback - G3 navigation (+ keyboard, C-76) - G4 layout - G5 table - G6 forms - G7 guifad - G8 reports/charts/kanban/dashboard - G9 icons
+### 6.2 G1 basics (done, uncommitted - waiting for review)
+Decisions (user, 2026-12-20): old style props stay accepted but deprecated (the look decides; explicit values still
+override); full control list in G1; `@floating-ui/react` added (`@tippyjs/react` still needed by
+`_Atoms/AnchoredToast.tsx` -> remove in G2).
+- New `src/controls/` (exported from the index): Button, IconButton, Spinner, MenuButton (+MenuList), SplitButton,
+  Popover, Tooltip, FormField (+useFormFieldContext/useControlA11y), TextInput, TextArea, NumberInput
+  (parseLocaleNumber/formatLocaleNumber), DateInput (toDateInputValue), Checkbox, Switch, RadioGroup, Select;
+  helpers `cx`, `controlSizeClassName`, `inputFrameClassName`. 20 tests.
+- Deprecated shells with unchanged props: `_Atoms/DropdownSelect` -> Select, `_Atoms/DropdownButton` -> Popover,
+  `_Atoms/MultiButton` -> SplitButton, `_Atoms/Tooltip` + `Tooltip2` -> controls/Tooltip (also `targetId` mode).
+- Legacy inputs: `getInputStyleClassName` uses tokens; internal `styleType = 0` defaults removed (InputField family,
+  EntityForm*, UForm*, EntityTable `formStyleType`, Guifad templates) -> guifad forms follow the look.
+- Still own implementation: `DropdownMultiSelect` (handle API, show-only-selected, value separator) - restyled only;
+  becomes a shell over `Select` when G6/G7 touch it.
+- ShellLayout also sets the color mode on `<html>` (portal lists/menus/tooltips were light in dark mode).
+- Developer documentation (`npm run demo`, port 3010; `npm run demo:build` -> `dist-demo/`, static, hash routing):
+  `src/demo/docs/` (docsKit, pages per component, examples with `#region`s shown as source, props tables,
+  guidelines, keyboard tables, theme bar). Old playground pages are listed as "legacy" and migrate group by group;
+  the old overview stays under `#/playground`.
+- DemoApp showcase: "Inputs & Selection" starts with the new controls.
+- Checks: CC typecheck, 152 tests, build, demo:build; shell tsc, 46 tests, prod build and both modules against a
+  packed CC 2.0.0; browser: docs pages (select search/multiple, menu keyboard, theming), guifad form with lookup in
+  the DemoApp (dark), showcase - no console errors.
+- Known, unchanged: F-13 (decimal InputField with unit shows only the unit) - G6.
+### 6.2 Remaining groups: G2 overlays/feedback (button, inputs, selects, tooltip) - G2 overlays/feedback - G3 navigation (+ keyboard, C-76) - G4 layout - G5 table - G6 forms - G7 guifad - G8 reports/charts/kanban/dashboard - G9 icons
 ### 6.3 New components for administrative software (user selects/prioritizes; spec first)
 
 ## Step 5 - CommonComponents review (2026-12-19, done - waiting for review)

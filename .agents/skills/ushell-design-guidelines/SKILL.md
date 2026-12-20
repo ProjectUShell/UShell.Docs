@@ -86,6 +86,8 @@ Example (button, field, badge):
 
 ### Do / don't
 
+- Do: build forms and toolbars from the controls (`FormField` + `TextInput`/`Select`/..., `Button`,
+  `IconButton` with a `label`); one `primary` button per view; `danger` only for destructive actions.
 - Do: semantic tokens; `text-fg-muted` for secondary text; status colors only for status.
 - Don't: Tailwind palette colors for UI chrome (`bg-gray-100`, `text-blue-600`), hex values,
   `dark:` pairs for things the tokens already cover, own shadows/radii.
