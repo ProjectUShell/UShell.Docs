@@ -196,12 +196,12 @@ override); full control list in G1; `@floating-ui/react` added (`@tippyjs/react`
 ### 6.2 G5 table - plan (user, 2026-12-20)
 
 The value of CC lies in binding data sources (FUSE-fx) easily. G5 in three parts, each reviewed and committed:
-- **G5a `DataTable`** (presentational, knows no data source) - done, uncommitted, waiting for review.
+- **G5a `DataTable`** (presentational, knows no data source) - done, committed CC `2491b77`.
 - **G5b FUSE binding:** `columnsFromSchema(entitySchema, entityLayout?)` (FieldSchema/FieldLayout -> columns:
   types, `systemInternal` hidden, `identityLabel` first, known value ranges as text, lookups resolved via
   `getEntityRefs`, `filterable`), column filters that build valid FUSE expressions (operator table of the
   contract: text contains `>=`, starts `|*`, ends `*|`, ranges for numbers/dates, choices as OR subtree / `in`;
-  column filters combined with AND, nothing dropped), `useDataSourceTable(dataSource, options)` (react-query,
+  column filters combined with AND, nothing dropped), `useDataSourceTable(dataSource, options)` (no react-query,
   server paging/sorting/count, search, parent filter, fixed filter), `DataSourceTable` (one-line binding).
   Docs section "Binding data" (guide "Bind a FUSE-fx repository", examples on `LocalStoreDataSource`, operator
   table), showcase page against the depot backend. **ModuleBase** (user OK): optional `IDataSource.count?` and
@@ -215,7 +215,7 @@ The value of CC lies in binding data sources (FUSE-fx) easily. G5 in three parts
   component in 6.3; mass update via `Massupdate` in G6), no virtualization (FUSE pages on the server), grouping
   and sum rows belong to the "grouped table" of 6.3.
 
-### 6.2 G5a DataTable (done, uncommitted - waiting for review)
+### 6.2 G5a DataTable (done, committed CC `2491b77`)
 
 - `src/controls/DataTable.tsx` + pure model `src/controls/dataTableModel.ts` (values and paths, formatting by
   column type via Intl, compare/sort with empty values last, `nextSorting`, paging, tree flattening,
@@ -229,7 +229,37 @@ The value of CC lies in binding data sources (FUSE-fx) easily. G5 in three parts
 - Fixed on the way: a width in `className` of the input controls was ignored (frame `w-full` won) ->
   `withOwnWidth()` in `controlStyles.ts`; `Pagination` page size choice too wide, label wrapped.
 
-### 6.2 Remaining groups: G5b/G5c - G6 forms - G7 guifad - G8 reports/charts/kanban/dashboard - G9 icons
+### 6.2 G5b FUSE binding (done, uncommitted - waiting for review)
+
+- `src/binding/`: `schemaColumns.tsx` (`columnsFromSchema`: FUSE type -> column type, identity label first,
+  `systemInternal` hidden unless named, guid primary key hidden by default, labels from FieldLayout or
+  `beautifyPascalCase`, order from `include` / `tableFields`, known values and `dropdownStaticEntries` as labels
+  and choice filter, lookup foreign keys (relation by `foreignKeyIndexName` = index or field name) render the label
+  of the referenced record, header = `foreignNavigationName`; values via `getValue` (PascalCase schema, camelCase
+  JSON)); `columnFilters.ts` (ColumnFilterValue -> FUSE expression after the operator table, JSON values, date-only
+  `to` = `<` next day, choice with null = OR sub tree, columns combined with AND); `ColumnFilterEditor.tsx`;
+  `useDataSourceTable.tsx` (plain effects with a stale-request guard - no react-query dependency; lookup label
+  cache per entity, unresolvable keys remembered; search: `filter` mode = contains on the search fields (OR),
+  `backend` = `getRecordsBySearchExpression` alone, `auto` = backend only when `supportsSearchExpressions` and no
+  other filter; an emptied page jumps to the last page); `DataSourceTable.tsx` (toolbar: own content, search,
+  chips with "Clear all"; column chooser on by default).
+- Search fields: string fields with `filterable == 2`, the identity label or in an index; fallback all visible
+  strings. `filterable` is a hint only: it never disables a column filter (usually 0 in FUSE models).
+- **ModuleBase 1.1.0** (compatible minor): optional `IDataSource.count?`, `getCapabilities?` (new
+  `IDataSourceCapabilities`: canRead/canUpdate/canAdd/canDelete/supportsMassupdate/supportsKeyUpdate/
+  supportsSearchExpressions - added in addition to the agreed two, needed for the 'auto' search) and
+  `getRecordsBySearchExpression?`. CC requires `^1.1.0`. **Publish order: ModuleBase 1.1.0 before CC 2.0.0.**
+- FUSE data sources implement the new members (Route: `${name}/Count|GetCapabilities|GetEntitiesBySearchExpression|
+  CountBySearchExpression`; Body: same methods with entityName; Method: `Get${name}Count` only).
+- Fixed on the way: `LocalStoreDataSource.getEntityRefs` ignored filter/sorting/paging; the client filter ignored
+  `<` / `>` and compared dates as text.
+- Tests `binding/binding.test.tsx` (15) + 2 in `LogicUtils.test.ts`. Docs section "Binding data" (guide, DataSourceTable
+  with 18 examples on a local demo database, useDataSourceTable, operators). Showcase page "Data binding (FUSE-fx)"
+  against the depot repositories (the showcase declares no datastore; the shell's data sources are global).
+- Browser check against the real FUSE backend: Kind (enum) and Amount filters, chips, search, lookup filter
+  Nationality (`in` over keys), sorting, accounts of the selected person (fixed filter); no console errors.
+
+### 6.2 Remaining groups: G5c - G6 forms - G7 guifad - G8 reports/charts/kanban/dashboard - G9 icons
 ### 6.3 New components for administrative software (user selects/prioritizes; spec first)
 
 ## Step 5 - CommonComponents review (2026-12-19, done - waiting for review)

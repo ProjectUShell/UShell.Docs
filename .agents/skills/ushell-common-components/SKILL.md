@@ -117,6 +117,21 @@ Target duties of every transport (FUSE and service proxy alike):
 - Storage access goes through `src/_Utilities/SafeStorage.ts` (never throws, corrupt JSON -> default).
 - Ids: `newGuid()` from `src/utils/Guid.ts`, never `crypto.randomUUID` directly (only available in secure contexts).
 
+### Binding data sources to tables (2.0, `src/binding`)
+- One line: `<DataSourceTable dataSource={host.tryGetDataSource('Person')} dataSourceManager={host} />`. The
+  manager (WidgetHost, `FuseDataStore`, `LocalStoreDataSourceManager`) is needed for lookup labels and lookup
+  filters; without it keys are shown.
+- Columns come from the entity schema (`columnsFromSchema`); adjust with `layout` (EntityLayout: `tableFields`,
+  `displayLabel`), `include` / `exclude`, or `columns` (list = override by key / add, function = full control).
+- `filter` = fixed (AND, invisible, e.g. the parent record); `defaultFilters` = initial chips the user can change.
+- Column filters never get built by hand: `ColumnFilterValue` + `columnFilterToExpression` /
+  `columnFiltersToExpression` / `combineExpressions` follow the FUSE operator table (see the docs page
+  "Filters and FUSE operators"). Never filter a server page in the browser.
+- Optional `IDataSource` members (ModuleBase 1.1): `count`, `getCapabilities`, `getRecordsBySearchExpression` -
+  always check for presence; old data sources lack them.
+- `useDataSourceTable` gives the same binding as a hook (`tableProps` for a `DataTable`, `setFilter`, `reload`,
+  `expression`, `total`).
+
 ### Refactoring & compatibility
 - UB-20: add optional async token callback and `onUnauthorized` hook next to the existing parameters. Existing callers keep working unchanged.
 - UB-22: accept a side-channel configuration (transport, dimensions) and a per-call value factory.
