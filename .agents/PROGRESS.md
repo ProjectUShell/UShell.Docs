@@ -138,7 +138,7 @@ override); full control list in G1; `@floating-ui/react` added (`@tippyjs/react`
   packed CC 2.0.0; browser: docs pages (select search/multiple, menu keyboard, theming), guifad form with lookup in
   the DemoApp (dark), showcase - no console errors.
 - Known, unchanged: F-13 (decimal InputField with unit shows only the unit) - G6.
-### 6.2 G2 overlays and feedback (done, uncommitted - waiting for review)
+### 6.2 G2 overlays and feedback (done, committed CC `2528832`)
 - New controls (`src/controls/`, exported from the index): `Dialog` (sizes small..xlarge/full/auto, title,
   description, footer, dismissible, closeOnBackdrop, role alertdialog, initialFocusRef/[data-autofocus]),
   `Drawer` (left/right, 3 sizes), `confirmDialog()` (Promise<boolean>, danger focuses Cancel),
@@ -160,7 +160,28 @@ override); full control list in G1; `@floating-ui/react` added (`@tippyjs/react`
 - Checks: CC typecheck, 167 tests, build, demo:build; shell tsc, 46 tests, build and both modules against a packed
   CC 2.0.0; browser: dialog with select inside (Escape order, focus return), confirm, toasts (dark), alert,
   progress; DemoApp: legacy Modal, showDialog2 (Escape -> Cancel), showNotification - no console errors.
-### 6.2 Remaining groups: G3 navigation (+ keyboard, C-76) - G4 layout - G5 table - G6 forms - G7 guifad - G8 reports/charts/kanban/dashboard - G9 icons
+### 6.2 G3 navigation (done, uncommitted - waiting for review)
+
+- New controls in `src/controls/`: `Tabs`, `NavMenu`, `Accordion`, `Breadcrumb`, `SearchInput`, `Pagination` (+ `pageList`);
+  tests in `controls/navigation.test.tsx`; docs section "Navigation" (TreeView moved there, status stable).
+- Shells with former props: `_Organisms/TabControl` (+TabControl1 unchanged), `_Molecules/VerticalMenu`, `HorizontalMenu`
+  (via `toNavMenuItems` / `expandedIdsOf` / `applyExpandedIds` in `_Molecules/Menu.tsx`), `_Molecules/Accordion`
+  (re-export of the new Accordion), `SearchBar` (SearchInput, searches on Enter and blur).
+- Shell layout: `VerticalMenu` / `HorizontalMenu` (shell menu) on NavMenu with the ShellMenuState (collapse state stays
+  in the stored menu state, filtering does not change it), `MenuSearchBar` on SearchInput, `AppBreadcrumb` on Breadcrumb,
+  `TopBarTabs` on the TabControl shell. C-76 (keyboard in menus and tabs) is done.
+- `TreeView` rebuilt in `controls/TreeView` (selection, checkboxes, lazy loading, filter, row actions, keyboard);
+  it accepts the former props; `_Molecules/TreeView` (+ `TreeView1`) is the deprecated path (deep-imported by the BFF
+  UserManagement module). CtExpert is a dead project (user, 2026-12-20) and no reason to keep old code. `AccordionMenu`: tokens.
+- Docs rule (user, 2026-12-20): every docs page shows all variants, sizes, states and options of its component.
+  All G1-G3 pages were expanded. Fixed on the way: TextInput clear button (uncontrolled), TextArea maxRows
+  (uncontrolled), DateInput Date objects for month/datetime-local. Open gaps found while documenting (for G6 forms):
+  MenuButton without aria-label passthrough (icon-only trigger has no name), Button without link support (href/as),
+  Switch without invalid/required, Drawer without a `dismissible` option.
+- Behaviour changes: legacy SubMenus expand inline (no flyout); closing the only open Accordion section does not open the
+  next one; SearchBar placeholder "Search".
+
+### 6.2 Remaining groups: G4 layout - G5 table - G6 forms - G7 guifad - G8 reports/charts/kanban/dashboard - G9 icons
 ### 6.3 New components for administrative software (user selects/prioritizes; spec first)
 
 ## Step 5 - CommonComponents review (2026-12-19, done - waiting for review)
@@ -256,7 +277,7 @@ non-nullable DateTime (F-19) still to be reported there.
 | C-73 | KanbanBoard mutates caller cards, stale drag target | fixed |
 | C-74 | AppBreadcrumb (CC) does not update; menu filter ignores collapsed folders | fixed |
 | C-75 | Tooltip (public export) side effects in render, stale closures | fixed |
-| C-76 | nested interactive content (dropdowns/buttons inside `<button>` in TopBar); keyboard access of menus, tabs, accordion | nested buttons fixed; keyboard access -> step 6 |
+| C-76 | nested interactive content (dropdowns/buttons inside `<button>` in TopBar); keyboard access of menus, tabs, accordion | nested buttons fixed; keyboard access done in 6.2 G3 |
 | C-77 | TreeView fires selection callbacks on every parent render; global DOM queries | fixed |
 
 ## Versioning (user decision 2026-12-19)

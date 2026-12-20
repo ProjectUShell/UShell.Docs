@@ -175,15 +175,19 @@ Decided 2026-11-06:
 - New code uses the design system controls from the index: `Button`, `IconButton`, `MenuButton`, `SplitButton`,
   `Popover`, `Tooltip`, `FormField`, `TextInput`, `TextArea`, `NumberInput`, `DateInput`, `Checkbox`, `Switch`,
   `RadioGroup`, `Select`, `Spinner`, and for overlays/feedback `Dialog`, `Drawer`, `confirmDialog()`,
-  `showToast`, `Alert`, `ProgressBar` (source: `src/controls/`). Put inputs into a `FormField` (label, description,
+  `showToast`, `Alert`, `ProgressBar`, and for navigation `Tabs`, `NavMenu`, `Accordion`, `Breadcrumb`,
+  `SearchInput`, `Pagination`, `TreeView` (source: `src/controls/`). Put inputs into a `FormField` (label, description,
   error, ids and ARIA are wired automatically).
 - Deprecated, still working: `DropdownSelect`, `DropdownButton`, `MultiButton`, `Tooltip2`, `Modal`/`Modal3`,
-  `showDialog`/`showDialog2`, `showNotification` and the
+  `showDialog`/`showDialog2`, `showNotification`, `TabControl`, `Menu`/`Menu1`/`VerticalMenu`/`HorizontalMenu`,
+  `SearchBar` and the
   `styleType`/`classNameBg` props of the old inputs (they override the look - avoid them in new code).
+- Keyboard: tabs, menus and accordions use roving tabindex (arrow keys, Home/End); keep one tab stop per widget.
+  The shell menu (shell-layout) is built on `NavMenu`.
 - Positioning (tooltips, menus, lists) uses `@floating-ui/react`; overlays render in a portal.
 - Developer documentation: `npm run demo` (http://localhost:3010), source `src/demo/docs/`. A new or reworked
   component gets a page there: description, examples as `// #region Name` blocks (shown as source), props table,
-  guidelines, keyboard table. Static build: `npm run demo:build` -> `dist-demo/`.
+  guidelines, keyboard table. Show every variant, size, state and option with its own example - not one sample. Static build: `npm run demo:build` -> `dist-demo/`.
 
 ## Tests
 
