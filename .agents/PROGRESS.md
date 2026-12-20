@@ -373,7 +373,7 @@ The value of CC lies in binding data sources (FUSE-fx) easily. G5 in three parts
 - Tests 281, typecheck, build, docs build green; Todo + Showcase against the packed 2.0.0.
 - Next: G6c (guifad forms on DataSourceForm, legacy shells, mass update).
 
-### 6.2 G6c (guifad forms, legacy shells, mass update) - uncommitted
+### 6.2 G6c (guifad forms, legacy shells, mass update) - committed (ModuleBase d70dd6a, CC 694a39a, DemoApp 8a32494, Docs 9db48d3)
 
 - guifad `EntityForm` / `EntityForm1` / `EntityFormInner` / `EntityFormModal`: same props, now on
   `useDataSourceForm` + `DataSourceForm` (sections, lookups, validation, server errors). Kept: dirty / setDirty,
@@ -405,6 +405,49 @@ The value of CC lies in binding data sources (FUSE-fx) easily. G5 in three parts
   edit + save (server checked, reverted), todo new record (empty, validation, discard), BFF user dialog
   (timestamps, cancel), showcase mass edit dialog; no console errors.
 - Next: G7 (guifad: templates, structure navigation, relations).
+
+### 6.2 G7 plan (guifad, user decisions 2026-12-20)
+
+- Reference: the GuiFAD section of Vodi's Patterns (<http://vodi.de/VodisPatterns/>, anatomy 2025); **it wins
+  over the existing implementation**. Summary in own words: skill reference
+  `skills/ushell-common-components/guifad-spec.md`.
+- G7a anatomy + navigation, G7b search list + details, G7c relations (1:1 / 1:0..1, lookups, referrers); review
+  after each part.
+- Decisions: (1) guifad lists select by click / Shift / Ctrl, no checkboxes (DataTable keeps checkbox selection
+  as an option); (2) referrer nodes open a new use case via `enterRecord`, without host they dive; (3) lookups:
+  combobox up to 50 entries, `[...]` search dialog above, threshold overridable in the layout; (4) spec
+  summary as skill reference; (5) order G7a -> G7b -> G7c.
+
+### 6.2 G7a (guifad anatomy and navigation) - uncommitted
+
+- `Guifad1` (engine behind `Guifad`, `GuifadFuse`, `GuifadModule`) rebuilt after the 2025 anatomy, same props:
+  two-line breadcrumbs, side panel (`SplitPane`, collapsible, width stored) with the tabs Structure / Stack, main
+  panel with 🔎 search list / ▥ details and "Back to Search List".
+- New parts in `components/guifad/navigation/` (exported): `GuifadBreadcrumbs`, `GuifadStructureTree`
+  (⚫ anchor, 🗀 1:N, 🗎 1:1; click = side panel only, double click / Enter = dive), `GuifadMiniDetails`
+  (read-only, layout tableFields), `GuifadSubItemsList` (few columns, no insert / delete / filter, double click
+  dives), `GuifadStack`, `guifadModel` (`subEntitiesOf`, `typeLabelOf`, `recordLabelOf`).
+- Diving: breadcrumbs grow, the sub entity becomes the root, details of the first child (or of the double
+  clicked row; none: empty search list); parent filter on. Ascending restores the level (current record,
+  view, side panel node, parent filter) - kept in the unit of work (`guifadHistory`, ...), read compatible.
+- Stack: neighbors with the parent filter (loaded by guifad, also when the search list is not shown), replaced by
+  the result set of the search list; a click makes an entry current and follows its parents (`getParentKey`).
+- Unsaved changes block diving, ascending and the stack (reason as tooltip); leaving the details asks.
+- `EntityTable`: `parentFilterActive` / `onParentFilterChange` (controlled), `onRecordsLoaded`.
+- `TreeView`: `onActivate` (double click / Enter; Space still selects). `DataSourceService.getParentKey`; index
+  exports `getParentFilter`, `getParentKey`, `setParentId`.
+- Shells in `src/_deprecated/guifad/`: `StructureNavigation`, `StructureNavigation2000`,
+  `EntityStructureControl`, `SidePanelTabControl`, `SidePanelSecondary` and the guifad `Breadcrumb`; old paths
+  re-export. `PreviewTable` stays (already on DataTable).
+- Docs: page "Guifad" (5 engine examples, 5 parts with all states, props, keyboard, guidelines) with its own
+  demo database (Customer 1:N Order 1:N OrderLine, Customer 1:1 Profile, Country lookup); the former examples
+  remain as "Guifad (former examples)".
+- Not yet (G7b): click / Shift / Ctrl selection without checkboxes, current vs. selected highlight, dummy rows
+  "No items exist." / "Only 1 item allowed here.", insert with type drop-down, Escape back to the list. 1:1 nodes
+  show the mini details of the child; embedding and 1:0..1 checkboxes come in G7c.
+- Checks: tests 297 (6 new for the engine), typecheck, build, docs build green; Todo + Showcase tsc/build against
+  the packed 2.0.0. Browser: docs page (dive, stack, ascend, parts), shell depot Person -> Addresses (dive,
+  stack, ascend); no console errors.
 
 ### 6.2 Remaining groups: G5c - G6 forms - G7 guifad - G8 reports/charts/kanban/dashboard - G9 icons
 ### 6.3 New components for administrative software (user selects/prioritizes; spec first)

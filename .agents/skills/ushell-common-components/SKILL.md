@@ -237,6 +237,12 @@ Decided 2026-11-06:
 - Deprecated shells (G6a): `DropdownMultiSelect` (-> Select multiple), `MultiSelect` (-> CheckboxGroup),
   `MultiSelectFilter`; `InputField` renders the new controls but stays legacy API (new forms: G6b DataSourceForm).
 - Widths of input controls: put the width into `className` (`w-56`); the frame drops its default `w-full` then.
+- guifad (Guifad / GuifadFuse / GuifadModule and its parts) follows the GuiFAD pattern rules in
+  [guifad-spec.md](guifad-spec.md) - read them before changing guifad; they win over the existing code.
+  The engine (`Guifad1`) is built from the exported parts in `components/guifad/navigation`
+  (`GuifadBreadcrumbs`, `GuifadStructureTree`, `GuifadStack`, `GuifadMiniDetails`, `GuifadSubItemsList`,
+  `subEntitiesOf`); the tree only changes the side panel, diving / ascending changes the level and the
+  navigation state per level is kept in the unit of work. Old navigation parts: `_deprecated/guifad`.
 - Workspaces: `PageHeader` on top, `SplitPane` for master/detail, `MultiPanelLayout` for guifad-like side panels.
 - Positioning (tooltips, menus, lists) uses `@floating-ui/react`; overlays render in a portal.
 - Developer documentation: `npm run demo` (http://localhost:3010), source `src/demo/docs/`. A new or reworked
