@@ -218,6 +218,10 @@ Decided 2026-11-06:
   `aria-label`, use `storageKey` for everyday tables, `rowActions` for row commands (no buttons in cells),
   `getChildren` for trees. Data sources (FUSE-fx, any `IDataSource`) are bound by `DataSourceTable` /
   `useDataSourceTable` (G5b) - do not hand-roll loading code around `DataTable`.
+- Record forms: `DataSourceForm` (data source + `recordKey`, or nothing for a new record; `layout` for labels,
+  units, limits, partitions -> sections; `sectionsAs` cards / tabs / accordion / plain; `columns`; `validate` for
+  own rules; `onSaved`). Own layouts: `useDataSourceForm` + `SchemaFieldControl` inside `FormField`. Describe
+  fields in schema / layout, not in form code; required comes from the schema (layout can only add it).
 - Foreign keys / lookups: `LookupSelect` (dataSource or dataSourceManager + entityName) - never load all entries
   into a `Select`. Lists of values: `Select multiple copyPaste`. Few visible multi choices: `CheckboxGroup`.
 - Links that look like buttons: `Button href` (navigation, downloads) - actions stay `<button>`.

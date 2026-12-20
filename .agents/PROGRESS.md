@@ -332,7 +332,7 @@ The value of CC lies in binding data sources (FUSE-fx) easily. G5 in three parts
   `fieldsFromSchema`, G6c guifad forms on DataSourceForm (+ legacy shells) and mass update.
 - Decisions: names `DataSourceForm`, `useDataSourceForm`, `fieldsFromSchema`, `LookupSelect`; ModuleBase 1.1.0
   gets optional mass update members (`massupdateByKeys?`, `massupdate?` by filter); DateTime shows no time at
-  00:00, layout `showTimePortion: false` = date only; F-19: issue text for FUSE-fx written for the user (no change
+  00:00, layout `showTimePortion: false` = date only; F-19: issue text for FUSE-fx in `external-issues/` (no change
   in FUSE-fx).
 
 ### 6.2 G6a (controls and shells) - uncommitted
@@ -353,6 +353,24 @@ The value of CC lies in binding data sources (FUSE-fx) easily. G5 in three parts
   paging 5/10/64, server search, fixed filter, create new), CheckboxGroup, legacy InputField page, showcase
   Inputs (shell), depot person form; no console errors.
 - Next: G6b.
+
+### 6.2 G6b (DataSourceForm) - uncommitted
+
+- New in `src/binding/`: `schemaFields.ts` (`fieldsFromSchema`: kind per FUSE type / layout / known values /
+  lookups, required = schema OR layout true, setability flags 1/2, keys never updatable, hides identities,
+  systemInternal and parent keys; `sectionsFromLayout`: groups, columns, remaining "General";
+  `validateFieldValue`; `propertyKeyOf` camelCase/PascalCase), `useDataSourceForm.tsx`, `SchemaFieldControl.tsx`,
+  `DataSourceForm.tsx`; tests `dataSourceForm.test.tsx` (11).
+- getRecord gets the raw key for single key entities (FUSE `getPrimaryKeyExpression` serializes the value).
+- Read-only date times at 00:00 show the date only; editable ones keep the time input.
+- Docs: pages DataSourceForm (20 examples, local "Contact" entity with all kinds) and useDataSourceForm.
+  Showcase "Data binding": form of the selected person + "New person" against depot (load, save, table reload
+  checked in the browser; test change reverted).
+- Observed (F-19 family): the depot Person schema reports no field as required (non-nullable DateOfBirth too),
+  so an empty "Create" passes client validation and the server rejects the DTO - the form shows the server
+  error above the fields; fix belongs to FUSE-fx (see `external-issues/`).
+- Tests 281, typecheck, build, docs build green; Todo + Showcase against the packed 2.0.0.
+- Next: G6c (guifad forms on DataSourceForm, legacy shells, mass update).
 
 ### 6.2 Remaining groups: G5c - G6 forms - G7 guifad - G8 reports/charts/kanban/dashboard - G9 icons
 ### 6.3 New components for administrative software (user selects/prioritizes; spec first)
