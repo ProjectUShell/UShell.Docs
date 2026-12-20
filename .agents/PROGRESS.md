@@ -274,6 +274,26 @@ The value of CC lies in binding data sources (FUSE-fx) easily. G5 in three parts
   schema) as "advanced filter" of `DataSourceTable`, `QueryLibrary` on top of it, `LogicalExpressionEditor` /
   `LogicalExpressionTree` as shells in `_deprecated` (EntityTable and ReportEditor use them).
 
+### 6.2 G5c part 1 - FilterBuilder (2026-12-20, done - waiting for review)
+- `src/binding/filterModel.ts`: tree model (`FilterGroup` {matchAll, negate, items} / `FilterCondition`), operators
+  per field kind (`operatorsOf`), `filterGroupToExpression` (incomplete conditions left out, single-condition groups
+  flattened, choice/lookup with one value -> `==`, several -> `in`, `!=` on a list -> AND of `!=`, contains `>=`,
+  starts `|*`, ends `*|`, empty `== null`) and back (`expressionToFilterGroup`, also raw/old values),
+  `filterFieldsOf`, `describeExpression`. Yes/no columns are `boolean` fields (operator "is").
+- `FilterBuilder.tsx`: groups (All/Any radio group, Not, + Condition, + Group up to `maxDepth`), rows (field,
+  operator, typed value incl. lookup search via `lookupOptionsLoader`), controlled/uncontrolled, onChange reports
+  incomplete/condition counts.
+- `SavedFilters.tsx`: storage `QueryLib_<entity>` (QueryLibrary format kept: `{name: LogicalExpression[]}`).
+- `DataSourceTable` / `useDataSourceTable`: `advancedFilter`, `defaultAdvancedFilter`, `savedFilters`; draft in a
+  popover, Apply/Clear/Cancel, chip with lookup labels (labels also resolved for keys not on the page).
+- Tests: `filterBuilder.test.tsx` (8) + 1 in `binding.test.tsx`; CC 247 tests. Docs pages FilterBuilder (6
+  examples), SavedFilters; DataSourceTable example "Advanced filter and saved filters". Showcase "Data binding":
+  persons with advanced filter and saved filters (browser: Nationality in Austria/France = 3, Not = 37, total 40,
+  against the real FUSE backend; no console errors).
+- Next (part 2): `LogicalExpressionEditor` / `LogicalExpressionTree` / `QueryLibrary` as shells in `_deprecated`
+  on the new builder; EntityTable on DataSourceTable; Table/PreviewTable/ReportTable on DataTable; Table2,
+  ResizableTable x2, components/Table/* as shells.
+
 ### 6.2 Remaining groups: G5c - G6 forms - G7 guifad - G8 reports/charts/kanban/dashboard - G9 icons
 ### 6.3 New components for administrative software (user selects/prioritizes; spec first)
 
