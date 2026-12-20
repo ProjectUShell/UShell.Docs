@@ -114,7 +114,7 @@ Agreed concept (user, 2026-12-19): 4 looks + primary color + density + dark mode
 - Browser check: settings menu, look/color/density switching, persistence, dark mode, theme page, depot pages - no
   console errors.
 - Not yet migrated: the components themselves still use legacy/palette classes -> done group by group in 6.2.
-### 6.2 G1 basics (done, uncommitted - waiting for review)
+### 6.2 G1 basics (done, committed CC `a264313`)
 Decisions (user, 2026-12-20): old style props stay accepted but deprecated (the look decides; explicit values still
 override); full control list in G1; `@floating-ui/react` added (`@tippyjs/react` still needed by
 `_Atoms/AnchoredToast.tsx` -> remove in G2).
@@ -138,7 +138,29 @@ override); full control list in G1; `@floating-ui/react` added (`@tippyjs/react`
   packed CC 2.0.0; browser: docs pages (select search/multiple, menu keyboard, theming), guifad form with lookup in
   the DemoApp (dark), showcase - no console errors.
 - Known, unchanged: F-13 (decimal InputField with unit shows only the unit) - G6.
-### 6.2 Remaining groups: G2 overlays/feedback (button, inputs, selects, tooltip) - G2 overlays/feedback - G3 navigation (+ keyboard, C-76) - G4 layout - G5 table - G6 forms - G7 guifad - G8 reports/charts/kanban/dashboard - G9 icons
+### 6.2 G2 overlays and feedback (done, uncommitted - waiting for review)
+- New controls (`src/controls/`, exported from the index): `Dialog` (sizes small..xlarge/full/auto, title,
+  description, footer, dismissible, closeOnBackdrop, role alertdialog, initialFocusRef/[data-autofocus]),
+  `Drawer` (left/right, 3 sizes), `confirmDialog()` (Promise<boolean>, danger focuses Cancel),
+  `showToast`/`dismissToast`/`ToastView` (levels info/success/warning/danger, title, one action, pause on hover,
+  max 5), `Alert`, `ProgressBar` (indeterminate animation `animate-progress-indeterminate` in theme.css),
+  `StatusIcon`. Shared `modalLayer.ts`: stack (Escape closes only the top layer, ignored when an inner control
+  handled it), own focus trap (no inert/aria-hidden - portal lists/menus/popovers inside dialogs keep working),
+  focus return, scroll lock. 15 tests.
+- Deprecated shells with unchanged props: `_Atoms/Modal3` (= index `Modal`), `_deprecated/ModalOld`,
+  `_deprecated/Modal2Old` (moved, now exported), `_Molecules/Dialog` (showDialog/showDialog2; the component is the
+  new Dialog which accepts `buttons`/`onResult` and positions), `_Molecules/Notification` (showNotification,
+  showNotification1, Notification -> showToast/ToastView). Behaviour changes: Escape answers 'Cancel' in legacy
+  dialogs with a Cancel button; toasts 4 s / errors 8 s.
+- `AnchoredToast` on @floating-ui; `@tippyjs/react` removed. GlobalElementsContainer no longer paints a background
+  wrapper around global elements.
+- F-14 was already fixed in step 5 (C-60); notifications now use the toast look.
+- Docs: pages Dialog, Drawer (Overlays), Toast, Alert, ProgressBar (Feedback), migration table extended.
+  DemoApp showcase "Overlays & Feedback" starts with the new controls.
+- Checks: CC typecheck, 167 tests, build, demo:build; shell tsc, 46 tests, build and both modules against a packed
+  CC 2.0.0; browser: dialog with select inside (Escape order, focus return), confirm, toasts (dark), alert,
+  progress; DemoApp: legacy Modal, showDialog2 (Escape -> Cancel), showNotification - no console errors.
+### 6.2 Remaining groups: G3 navigation (+ keyboard, C-76) - G4 layout - G5 table - G6 forms - G7 guifad - G8 reports/charts/kanban/dashboard - G9 icons
 ### 6.3 New components for administrative software (user selects/prioritizes; spec first)
 
 ## Step 5 - CommonComponents review (2026-12-19, done - waiting for review)

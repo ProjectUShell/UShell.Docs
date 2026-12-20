@@ -174,9 +174,11 @@ Decided 2026-11-06:
 
 - New code uses the design system controls from the index: `Button`, `IconButton`, `MenuButton`, `SplitButton`,
   `Popover`, `Tooltip`, `FormField`, `TextInput`, `TextArea`, `NumberInput`, `DateInput`, `Checkbox`, `Switch`,
-  `RadioGroup`, `Select`, `Spinner` (source: `src/controls/`). Put inputs into a `FormField` (label, description,
+  `RadioGroup`, `Select`, `Spinner`, and for overlays/feedback `Dialog`, `Drawer`, `confirmDialog()`,
+  `showToast`, `Alert`, `ProgressBar` (source: `src/controls/`). Put inputs into a `FormField` (label, description,
   error, ids and ARIA are wired automatically).
-- Deprecated, still working: `DropdownSelect`, `DropdownButton`, `MultiButton`, `Tooltip2` and the
+- Deprecated, still working: `DropdownSelect`, `DropdownButton`, `MultiButton`, `Tooltip2`, `Modal`/`Modal3`,
+  `showDialog`/`showDialog2`, `showNotification` and the
   `styleType`/`classNameBg` props of the old inputs (they override the look - avoid them in new code).
 - Positioning (tooltips, menus, lists) uses `@floating-ui/react`; overlays render in a portal.
 - Developer documentation: `npm run demo` (http://localhost:3010), source `src/demo/docs/`. A new or reworked

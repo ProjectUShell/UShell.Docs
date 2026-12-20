@@ -88,6 +88,9 @@ Example (button, field, badge):
 
 - Do: build forms and toolbars from the controls (`FormField` + `TextInput`/`Select`/..., `Button`,
   `IconButton` with a `label`); one `primary` button per view; `danger` only for destructive actions.
+- Do: choose the feedback by urgency - `showToast` for results of an action (offer Undo instead of asking),
+  `Alert` for a problem of a page/form that stays, `Dialog`/`confirmDialog` only when the user must decide;
+  confirm buttons are verbs ("Delete"), never "Yes"/"No".
 - Do: semantic tokens; `text-fg-muted` for secondary text; status colors only for status.
 - Don't: Tailwind palette colors for UI chrome (`bg-gray-100`, `text-blue-600`), hex values,
   `dark:` pairs for things the tokens already cover, own shadows/radii.
