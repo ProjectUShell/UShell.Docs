@@ -855,6 +855,19 @@ Decisions of the user:
   the table module); 4 undo/redo, checks (unknown workspace / scope / use case, unreachable use case), JSON view,
   starting templates.
 
+### Interim (2026-12-21): top bar of the shell - waiting for review
+
+- User decision: settings move into the avatar menu; appearance in a side panel; open use cases as a list with actions.
+- CC: `UserMenu` (avatar with initials from `ShellMenu.user`, dark mode, "Appearance…" -> Drawer `AppearanceSettings`
+  with pictures of templates and looks, sign in/out), `TopBarActions` with Popover + equal buttons (label, tooltip,
+  badge, focus ring; one click switches menus; legacy `<button>` icons unwrapped). `SettingsDropdown` stays unused.
+- CC looks.css: region colors per look element (`--usn-*`, `--ust-*`): the nearest look decides (pictures in other looks
+  were colored by vivid/modern of the page).
+- Shell: open use cases (icon, current marked, close one / all, live count via
+  `WorkspaceManager.onUsecaseStatesChanged` - the count used to stay at the value of the last menu build), user name from claims (name, login, id
+  only as second line). The icons `UserCircleIcon`, `UserPlusIcon`, `UserMinusIcon` of the shell are unused now (not
+  deleted).
+
 ### Z3.2 (2026-12-21): portfolio and CI editor, preview - waiting for review
 
 - Designer: "Form" / "JSON" per file. `PortfolioForm` (all properties of `PortfolioDescription`: application, CI url,
