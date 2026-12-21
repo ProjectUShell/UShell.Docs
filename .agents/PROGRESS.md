@@ -469,7 +469,10 @@ The value of CC lies in binding data sources (FUSE-fx) easily. G5 in three parts
   shell depot (row selection, Shift range -> no current, details, Escape), BFF users table; no console errors.
 - Next: G7c (1:1 embedded / 1:0..1 checkbox, lookups with [...] search dialog, referrer nodes).
 
-### 6.2 G7c (guifad relations) - uncommitted
+### 6.2 G7c (guifad relations) - committed (CC 1c83f88, Docs 6b9049a)
+
+- Follow-up (user feedback): embedded groups sit directly below the fields inside the form scroll area
+  (`EntityForm` `children`), before they were pushed below the full-height form.
 
 - Entity layout (optional, JSON-compatible): `embeddedRelations` (navigation or entity names of 1:1 / 1:0..1
   sub entities embedded in the details; leaf entities only, a sub entity with own sub entities stays a 🗎 node)
