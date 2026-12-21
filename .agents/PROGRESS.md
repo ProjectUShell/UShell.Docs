@@ -533,7 +533,7 @@ The value of CC lies in binding data sources (FUSE-fx) easily. G5 in three parts
 - `multiAxis` and `stacked` of a report are documented as without effect.
 - Docs: `DataSourceChart`, `ReportManager` (section "Charts and reports"); showcase page "Reports".
 
-### 6.2 Navigation of the docs site - 2026-12-21, waiting for review (not committed)
+### 6.2 Navigation of the docs site - committed 2026-12-21 (CC `9ad1d0d`, ReactFrontend `aef4444`, Docs `c602cae`)
 
 - 83 pages were one list. Now `docsAreas.ts` (areas and their groups), `docsEntries.tsx` (pages), `docsIndex.ts`
   (search index, read from the source of the pages), `DocsSearch.tsx` (Ctrl+K).
@@ -544,9 +544,25 @@ The value of CC lies in binding data sources (FUSE-fx) easily. G5 in three parts
   (`minimizer-webpack-plugin`, comes with webpack). A successful build is not enough: open the production bundle
   (`npx webpack serve --mode production --env localLibs --port 3015`). The DemoApp modules still use the default;
   their bundles run in the shell, which provides react.
-- G8c: put `KanbanBoard` and `Dashboard` into the area "Charts" (new group "Boards"), out of "Legacy".
 
-### 6.2 Remaining groups: G8c - G9 icons
+### 6.2 G8c (kanban, dashboard) - reviewed and committed 2026-12-21
+
+- `src/boards`: `KanbanBoard` (superset of the former props), `kanbanModel` (order, `placeCard`: only the cards that
+  must change get a new priority), `Dashboard`, `dashboardModel` (layout = order, size, hidden; plain JSON).
+- `binding/DataSourceKanban`: columns from known values, yes / no, lookup or occurring values; moves are saved one
+  after the other with `entityUpdateMethod`, then reloaded; a refused move goes back with a toast.
+- Shells: `components/card-board/_Organisms/KanbanBoard` (re-export), `components/dashboard/_Templates/Dashboard`
+  (maps `data` to the new one). `BoardCard` / `CardData` are unused and deprecated.
+- Docs: area "Charts & boards", group "Boards"; the former kanban page is in "Old examples" (same link). Showcase
+  page "Boards" (todos by priority, depot dashboard).
+- Found on the way (shell, fixed with test): `DatasourceManager.appendEntitySchema` kept the known value ranges of the
+  first datastore only; enums of all other modules showed numbers.
+- Checks: 364 CC tests, 47 shell tests, builds and docs build green. Browser: keyboard move saved and moved back
+  (todos), dashboard add / resize / move / reset.
+- The browser tool cannot drop with native drag and drop (also not on a bare test element): test with dispatched
+  `DragEvent`s, and by hand.
+
+### 6.2 Remaining group: G9 icons
 ### 6.3 New components for administrative software (user selects/prioritizes; spec first)
 
 ## Step 5 - CommonComponents review (2026-12-19, done - waiting for review)

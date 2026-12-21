@@ -46,7 +46,7 @@ column states that separately. A ❌ there is design debt DD-04, not a missing c
 | Entity reference labels (FK display, select options) via `getEntityRefs` with caching | generic resolver | ❓ verify (UB-50) | - |
 | Entity selection (pick a record) | `EntitySelection` | ✅ | ❌ |
 | Reports | `components/report` | ✅ | ✅ |
-| Dashboard, card board | `components/dashboard`, `card-board` | ✅ | ❌ |
+| Dashboard, card board | `src/boards`, `binding/DataSourceKanban` | ✅ `Dashboard` (arranged by the user), `KanbanBoard`, `DataSourceKanban` | ✅ |
 | Schema editor | `components/schema-editor` | ✅ | ❌ |
 | Charts | generic chart widget | ❓ | ❌ |
 | PDF viewing | generic viewer | ❌ | - |
@@ -253,6 +253,10 @@ Decided 2026-11-06:
   formatted by `format` / `categoryFormat` (DataTable types + `duration` in ms). Keep `tableToggle` on (the
   accessible form); pass `loading` / `error` / `onRetry` instead of swapping the chart for own placeholders. Give
   series an explicit `color` slot when filters add or remove series. Old report charts are shells over these.
+- Records that pass through states: `DataSourceKanban` (`columnField`, `cardFields`, `priorityField`, `limits`; saves
+  moves itself). `KanbanBoard` only for cards without data source: save all `changedCards` of `onMove`.
+- Start pages with figures and charts: `Dashboard` with `cards` (stable `id`, `width` of 12, `height` in rows) and a
+  `storageKey`; charts with `height='100%'`, `StatTile` with `frame: false`. Do not build own grids.
 - Charts and reports of a data source: `DataSourceChart` (`groupBy`, `splitBy`, `value`, `filter`) instead of loading
   and summing records by hand; group dates by period with `month(Field)` (year, quarter, day); the clicked point has a
   `filter` for a `DataSourceTable`. User-defined reports: `ReportManager1` with `DataSourceReportService` (browser, at
