@@ -712,13 +712,13 @@ Order: Z1 -> Z2 -> Z3, because the designer can only offer modules and templates
 
 | Step | Topic | Status |
 |---|---|---|
-| Z1.1 | Base: widget registry, parameter descriptions, events -> commands; modules table, form, guifad; "double click opens a tab" | done, waiting for review (2026-12-21) |
+| Z1.1 | Base: widget registry, parameter descriptions, events -> commands; modules table, form, guifad; "double click opens a tab" | done (2026-12-21) |
 | Z1.2 | Further standard modules: list with detail; kanban, calendar, timeline; chart, reports, dashboard; wizard, import; documents, file explorer; markdown, external page, start page with tiles | done |
-| Z2 | Page templates (classic, menu bar, areas, icon bar, two columns, focus), options breadcrumb / menu search / page navigation / footer, two or three new looks | open |
+| Z2 | Page templates (classic, menu bar, areas, icon bar, two columns, focus), options breadcrumb / menu search / page navigation / footer, two or three new looks | done (2026-12-21) |
 | Z3.1 | `ushell-designer` (React project next to `ushell-ts`): CRUD interface for descriptions, local JSON file service, frame | done (2026-12-21) |
 | Z3.2 | Portfolio editor with preview | done (2026-12-21) |
 | Z3.3 | Module editor: workspaces, menu, commands, modules with parameters, layouts of tables and forms, links | done (2026-12-21) |
-| Z3.4 | Undo, checks (missing targets), JSON view, starting templates | done, waiting for review (2026-12-22) |
+| Z3.4 | Undo, checks (missing targets), JSON view, starting templates | done (2026-12-22) |
 
 Decisions of the user:
 - The template (structure) stands in the CI description next to look and color; template and look are independent. Before
@@ -806,7 +806,7 @@ Decisions of the user:
 - Steps: Z2.1 frame, classic, menu bar, areas, options; Z2.2 icon bar, two columns, focus, narrow screens; Z2.3 looks,
   choice in the settings, docs gallery with all templates and looks, demo.
 
-### Z2.1 (2026-12-21): frame, classic, menu bar, areas, options - waiting for review
+### Z2.1 (2026-12-21): frame, classic, menu bar, areas, options - committed
 
 - CC `src/frame`: `AppFrame`, `menuModel.ts` (path, pages, neighbours, filter), `MenuSearch`, `pageTemplates.ts`. It works on
   `NavMenuItem`; `TemplateShellLayout` translates the `ShellMenu`. The former layouts stay for CI descriptions without `template`.
@@ -817,7 +817,7 @@ Decisions of the user:
 - `allowTemplateChange` comes with the choice in the settings (Z2.3).
 - Committed 2026-12-21.
 
-### Z2.2 (2026-12-21): icon bar, two columns, focus - waiting for review
+### Z2.2 (2026-12-21): icon bar, two columns, focus - committed
 
 - `AreaRail` (areas as a vertical row, arrow keys, tooltips or labels, initials without icon). icon-bar: menu of the
   area over the page, Escape/click outside close it, focus goes back to the area. focus: drawer also on wide screens.
@@ -825,7 +825,7 @@ Decisions of the user:
 - Docs: own area "Page templates" in the top bar of the docs, overview with small previews of all templates.
 - Committed 2026-12-21.
 
-### Z2.3 (2026-12-21): looks modern, elegant, vivid, template choice, gallery - waiting for review
+### Z2.3 (2026-12-21): looks modern, elegant, vivid, template choice, gallery - committed
 
 - Looks change only token values. New tokens per look: heading font, panel padding, gap (a test checks that every
   look defines every value - nested looks would inherit missing ones). `modern`/`vivid` give the regions
@@ -855,7 +855,7 @@ Decisions of the user:
   the table module); 4 undo/redo, checks (unknown workspace / scope / use case, unreachable use case), JSON view,
   starting templates.
 
-### Z3.4 (2026-12-22): undo, checks, JSON view, templates - waiting for review
+### Z3.4 (2026-12-22): undo, checks, JSON view, templates - committed (ReactFrontend 5afeb42)
 
 - Designer: undo / redo in `App.tsx` (history of texts per open file, steps after 800 ms pause, 200 at
   most; buttons and Ctrl+Z / Ctrl+Y outside of text fields); `checks/checks.ts` (`checkModule`,
