@@ -27,11 +27,11 @@ ownership, priority and compatibility risk.
 
 | ID | Item | Layers | Prio | Compat | Skill |
 |---|---|---|---|---|---|
-| UB-01 | Bind WidgetHost to its use-case instance; pass a full execution context (source instance, source UoW, command args) for widget-fired, toolbar, menu and Host API commands | RF, MB | P1 | additive | interaction-dynamics §2 |
+| UB-01 | Bind WidgetHost to its use-case instance; pass a full execution context (source instance, source UoW, command args) for widget-fired, toolbar, menu and Host API commands - done for host binding and source UoW (branch `modernization`, 2026-12-21); open: source instance, menu, Host API | RF, MB | P1 | additive | interaction-dynamics §2 |
 | UB-02 | Result return: `ApplyResult` on start-usecase commands, `result://` channel, `endUsecase(result)` in WidgetHost | PD, MB, RF | P1 | additive | interaction-dynamics §3 |
 | UB-03 | `usecase-action` command type; widget action registration; shell actions `endUsecase`/`commit`/`discard`/`refresh` | PD, MB, RF | P1 | additive | interaction-dynamics §4 |
 | UB-04 | RuntimeTag store (initial + token-derived + user-set, persisted); `set-runtime-tag` command | RF | P2 | additive | declarative-model §6 |
-| UB-05 | Instance identity via `SingletonActionkey` pattern; empty keeps UoW-equality | RF | P2 | additive | declarative-model §3 |
+| UB-05 | ~~Instance identity via `SingletonActionkey` pattern; empty keeps UoW-equality~~ - done (branch `modernization`, 2026-12-21; empty: same start values) | RF | P2 | additive | declarative-model §3 |
 | UB-06 | Appearance: modal by command (no target workspace / `.`), use-case default appearance, `WorkspaceAppearance`; `IconName == "modal"` and `IsSidebar` as aliases | PD, RF | P2 | additive | declarative-model §2, §4 |
 | UB-07 | `userInput://` provider with shell dialog; async mapping resolution | RF, CC | P1 | additive | interaction-dynamics §5 |
 | UB-08 | `setting://` provider and well-known settings source | PD, RF | P2 | additive | declarative-model §7 |
@@ -43,7 +43,7 @@ ownership, priority and compatibility risk.
 | UB-14 | `factory://UID64` | RF | P3 | additive | declarative-model §7 |
 | UB-15 | Versioned persisted formats with migration on load | RF | P2 | additive | interaction-dynamics §8 |
 | UB-16 | Promote class-only WidgetHost members to optional interface members; no throwing members | MB, RF | P2 | additive | widget-contract §2 |
-| UB-17 | Widget registry instead of `if` cascade; bundles can contribute named widgets | RF | P2 | additive | widget-contract §4 |
+| UB-17 | Widget registry instead of `if` cascade (done, branch `modernization`, 2026-12-21); open: bundles can contribute named widgets | RF | P2 | additive | widget-contract §4 |
 | UB-18 | Central logging facade for shell, widgets, providers | MB, RF | P3 | additive | shell-runtime R17 |
 
 ## Epic B - Data, authentication, ApplicationScope
@@ -129,10 +129,10 @@ U-Shell is in productive use.
 |---|---|---|---|---|---|
 | UB-85 | Complete the public surface of `ushell-common-components` (`LocalWidgetHost`, `GuifadModule`, `EntityTableModule`, `EntitySelection`, `Dialog`, `Notification`, `LoadingScreen`, `ErrorScreen`, schema-editor, dashboard, card-board, `src/data` connectors) and the public types consumers need for the exported components (`TableColumn`, `TableColors`, `ExpandableProps`, `LayoutDescriptionRoot`, `EntityLayout`, `FieldLayout`) plus filter helpers such as `getSelectedValues`; consumer modules currently import these from `dist/esm/...`; remove the shell's `dist/cjs` deep imports afterwards | CC, RF | P1 | additive | DD-04, DD-05 |
 | UB-86 | Keep modules addressable after loading instead of merging into one description; prerequisite for per-module overlays and an unambiguous `tryGetModuleBaseUrl` | RF | P1 | ⚠ | DD-06, DD-07, DD-08 |
-| UB-87 | Document and then align the UnitOfWork contract of the built-in widgets; additive alias for `rootEntityName` vs. `entityName`, never a rename | DOC, RF | P2 | alias | DD-02 |
+| UB-87 | Document and then align the UnitOfWork contract of the built-in widgets; additive alias for `rootEntityName` vs. `entityName`, never a rename - done for `table`, `form`, `guifad` (2026-12-21); open: the widgets of the shell | DOC, RF | P2 | alias | DD-02 |
 | UB-88 | Datastore-based variant beside `guifadFuse` so no widget takes a backend URL from the UnitOfWork; keep the old behavior while portfolios use it | CC, RF | P2 | alias | DD-03 |
 | UB-89 | Declare the module base path as an optional property of `UsecaseDescription` (.NET and TS together), replacing the `any` cast | PD | P2 | additive | DD-06 |
-| UB-90 | Normalize built-in widget name resolution (case handling) while introducing the widget registry of UB-17 | RF | P3 | alias | DD-15 |
+| UB-90 | ~~Normalize built-in widget name resolution (case handling) while introducing the widget registry of UB-17~~ - done (branch `modernization`, 2026-12-21) | RF | P3 | alias | DD-15 |
 | UB-91 | ~~Add the `include-additional-mandatory-skills` copy to ReactFrontend, CommonComponents.JS and ModuleBase.JS~~ - done (verified 2026-11-06) | RF, CC, MB | P3 | - | DD-18 |
 | UB-92 | Re-verify every status block against code at a fixed cadence; record the verification date | DOC | P3 | - | DD-17 |
 

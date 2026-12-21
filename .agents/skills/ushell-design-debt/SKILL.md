@@ -71,13 +71,17 @@ clearer name may only be added alongside it.
 
 ### DD-02 Built-in widgets have an undocumented, inconsistent UnitOfWork contract (trap, ⚠)
 
+Resolved for the standard modules (step Z1.1): `table`, `form` and `guifad` describe their parameters
+themselves (`standardModules` of CommonComponents, reference `ushell-declarative-model/standard-modules.md`),
+`rootEntityName` is accepted as alias of `entityName`. The table below stays valid for the other widgets.
+
 Each built-in `WidgetClass` reads a fixed set of UoW fields. That set *is* the contract a
 `module.json` author writes against, and it is documented nowhere. The field names are not
 consistent between widgets.
 
 | `WidgetClass` | Reads from the UoW | Writes back |
 |---|---|---|
-| `guifad` (`GuifadModule`) | `entityName`, `record`, `layoutDescription` | yes, via `persistUow` -> `populateChangedState` |
+| `guifad` (`GuifadModule`) | `entityName` / `rootEntityName`, `recordKey`, `record`, `layoutDescription`, `pageSizes`, `labelPosition`, `events` | yes, via `persistUow` -> `populateChangedState` |
 | `guifadFuse` | `fuseUrl`, **`rootEntityName`**, `routePattern` (default `"body"`) | no |
 | `scopeSelection` (`EntitySelection`) | `entityName`, `scopeKey`, `layoutDescription` | no; triggers `switchScope` |
 | `EntityTableModule` | `entityName`, `layoutDescription`, `pageSizes` (default `[50,100,200,500]`) | no |
@@ -222,6 +226,9 @@ per-module overlay (decision D-09).
 
 ### DD-09 `WidgetHost` is not bound to a use-case instance (drift, additive)
 
+**Resolved in the shell of branch `modernization` (step Z1.1):** `new WidgetHost(usecaseState)`; `fireEvent` passes the
+current UoW of the use case. Still true for released shells (<= 3.2.32).
+
 Already tracked as UB-01, repeated here because it is the root cause of several surprises:
 `fireEvent` carries no source use case, so `unitOfWork://` piping cannot reliably identify the
 source UoW, and the shell cannot attribute a state change to the instance that caused it.
@@ -276,6 +283,10 @@ silently ignores `RouterLink` instead of throwing.
 *Interim rule:* do not declare these command types in a productive `module.json` yet.
 
 ### DD-15 Built-in widget resolution is an `if` cascade (drift, additive)
+
+**Resolved in the shell of branch `modernization` (step Z1.1):** names are looked up in the registry of CommonComponents
+(`findStandardModule`) first, then among the widgets of the shell; upper and lower case do not matter. Still open:
+bundles cannot contribute named widgets.
 
 Tracked as UB-17. `renderWidget` resolves built-ins by a chain of string comparisons, with
 mixed case handling (`widgetClass == "guifad"` but `widgetClass.toLowerCase() == "login"` and

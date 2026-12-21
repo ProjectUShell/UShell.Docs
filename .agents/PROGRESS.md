@@ -589,7 +589,7 @@ FUSE-fx binding where it makes sense, docs, showcase, tests, review.
 | 3 | 5 | File upload and document list with preview (PDF, images) | done (2026-12-21) |
 | 4 | 9 | Import assistant for CSV/Excel: map columns, show errors, take over (uses the wizard) | done (2026-12-21) |
 | 5 | 10 | Calendar and timeline | done (2026-12-21) |
-| 6 | 6 | History and comparison of changes: who, when, old -> new | open |
+| 6 | 6 | History and comparison of changes: who, when, old -> new | moved to `BACKLOG.md` (decision of the user, 2026-12-21) |
 
 All others are in `BACKLOG.md`.
 
@@ -704,6 +704,44 @@ All others are in `BACKLOG.md`.
   currency are combined with their partner field only when both can be changed at the same time.
 - `formatDuration` was already exported by the charts (milliseconds): ours are `parseMinutes` / `formatMinutes`.
 - Checks: 391 CC tests, 47 shell tests, builds, docs, showcase page "Inputs & Selection" in the browser.
+
+## Additions Z1-Z3 (plan approved by the user on 2026-12-21)
+
+Order: Z1 -> Z2 -> Z3, because the designer can only offer modules and templates that exist.
+
+| Step | Topic | Status |
+|---|---|---|
+| Z1.1 | Base: widget registry, parameter descriptions, events -> commands; modules table, form, guifad; "double click opens a tab" | done, waiting for review (2026-12-21) |
+| Z1.2 | Further standard modules: list with detail; kanban, calendar, timeline; chart, reports, dashboard; wizard, import; documents, file explorer; markdown, external page, start page with tiles | open |
+| Z2 | Page templates (classic, menu bar, areas, icon bar, two columns, focus), options breadcrumb / menu search / page navigation / footer, two or three new looks | open |
+| Z3.1 | `ushell-designer` (React project next to `ushell-ts`): CRUD interface for descriptions, local JSON file service, frame | open |
+| Z3.2 | Portfolio editor with preview | open |
+| Z3.3 | Module editor: workspaces, menu, commands, modules with parameters, layouts of tables and forms, links | open |
+| Z3.4 | Undo, checks (missing targets), JSON view, starting templates | open |
+
+Decisions of the user:
+- The template (structure) stands in the CI description next to look and color; template and look are independent. Before
+  Z2: check that UniversalBFF passes `ciDescriptionUrl` on.
+- The portfolio decides the template; users can only switch it when the portfolio allows it.
+- The designer takes entities and fields from the schema of the running data source, otherwise from a schema file;
+  typing them is always possible.
+- Review after Z1.1, then the other modules. Single inputs or buttons are no modules.
+- The preview of the designer is the real shell in a frame, own modules are shown as placeholders.
+
+### Z1.1 (2026-12-21)
+
+- CC `src/modules`: registry `standardModules` with descriptions (parameters, events, outputs), modules `table`, `form`,
+  `guifad`; `RecordDialog` taken out of the calendar binding; docs area "Standard modules" (tables of parameters and events
+  come from the descriptions).
+- Shell: registry instead of the `if` cascade (UB-17, UB-90), `WidgetHost` bound to its use case (UB-01, `closeUsecase`),
+  `singletonActionkey` (UB-05, `usecaseInstances.ts`). Found and fixed on the way: modals were shown as tab too, tab titles
+  did not follow the unit of work, wrong tab after closing, menu entry not marked after a reload.
+- ModuleBase: optional `IWidgetHost.closeUsecase`.
+- Demo: workspace "Customer Desk" in the depot module (`module.json` only).
+- Reference for AI: `ushell-declarative-model/standard-modules.md`, generated from the registry.
+- For Z3: the same layout is repeated per use case (table and form of an entity). A layout per entity in the module
+  description would avoid it - decide before the module editor.
+- Not checked: touch devices, composite keys against a real server, portfolios of other products.
 
 ## Step 5 - CommonComponents review (2026-12-19, done - waiting for review)
 

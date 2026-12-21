@@ -72,7 +72,7 @@ working, and new widgets degrade gracefully on older shells.
 - ReactFrontend `WidgetHost`:
   - `subscribeEvent`, `getDataSource(uid)`, `getServiceByName` and the `allignWidgetNavPanelLeft` getter throw "not implemented".
   - `getAccessToken` returns the stored token without renewal.
-  - The class is **not bound** to a use-case instance, so `fireEvent` passes no source UoW.
+  - Bound to its use-case instance since step Z1.1 of branch `modernization` (`fireEvent` passes the current UoW, optional `closeUsecase()` closes the tab or modal, fixed ones stay); not bound in released shells.
   - It has extra public members that are not part of the interface: `getApplicationScope`, `getApplicationScopeValues`, `switchScope`, `pushBreadcrumbItem`, `forceBreadcrumbItem`, static `fireEvent1`. Widgets can only reach them by casting.
 - `tryGetModuleBaseUrl` **is implemented** in ReactFrontend (corrected 2026-10-19): it finds the use case in the merged module description and returns the module base path that `PortfolioLoader` assigned to it. The lookup is by `usecaseKey` over all modules, so it is ambiguous when two modules use the same key (DD-08).
 - CommonComponents provides `LocalWidgetHost` for running widgets outside the shell, but it is **not exported** from the package, so module authors cannot use it (DD-04).
@@ -80,7 +80,7 @@ working, and new widgets degrade gracefully on older shells.
 - ReactFrontend consumes `ushell-modulebase` `^1.0.25`.
 
 ### Refactoring & compatibility
-- UB-01: bind WidgetHost to the use-case instance and pass source context.
+- UB-01: done for the UoW (step Z1.1).
 - UB-12: implement `subscribeEvent`.
 - UB-03: add action registration. UB-02: add `endUsecase(result)`.
 - UB-20: make `getAccessToken` honor its documented renewal promise.
@@ -104,13 +104,15 @@ Target additions (optional fields, additive): `instanceKey` (resolved instance-k
 `appearance` (`tab` / `modal`), and a reference to the source instance for result return.
 
 ### Status quo
-- Matches the first table. No additions yet.
+- The shell stores `instanceKey` in addition (the start values as text, not part of the contract).
+- Standard modules keep their working state in `unitOfWork.viewState` (search, page, filters, unsaved input).
 
 ## 4. Widget loading
 
 | WidgetClass form | Loaded by |
 |---|---|
-| Built-in name (`guifad`, `guifadFuse`, `scopeSelection`, `login`, `debug`, `portfolioChooser`) | `WorkspaceManager.renderWidget` switch |
+| Standard module (`table`, `form`, `guifad`) | registry of CommonComponents (`findStandardModule`) |
+| Widget of the shell (`guifadFuse`, `scopeSelection`, `login`, `debug`, `portfolioChooser`) | `WorkspaceManager.renderWidget` |
 | JSON `{scope, module, url}` | federation (`ModuleLoader`, `FederatedComponentProxy`) |
 | WebComponent tag/URL | future; keep the contract open |
 
@@ -118,7 +120,7 @@ Target: built-in widgets are resolved through a registry rather than an `if` cas
 CommonComponents can contribute widgets declaratively.
 
 ### Status quo
-- Hard-wired `if` cascade in `renderWidget`. The federated path passes `inputData` to the remote component.
+- Registry for standard modules, a short list for the widgets of the shell; upper and lower case do not matter (step Z1.1). The federated path passes `inputData` to the remote component.
 
 ### Refactoring & compatibility
-- UB-17: introduce a widget registry. Keep every existing built-in name working.
+- UB-17: let bundles contribute named widgets to the registry. Keep every existing name working.

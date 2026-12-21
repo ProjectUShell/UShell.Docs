@@ -30,8 +30,8 @@ its own UI.
 | R1 | Bootstrap: portfolio location (meta tag / base path / `?portfolio=`), chooser portfolio, module aggregation | `ushell-declarative-model` | ✅ |
 | R2 | Menus: global, user (`MY`), use-case toolbar; folders, ordering, visibility, availability, checked, confirmation | `ushell-declarative-model` §5 | ⚠️ visibility only in global menu; ordering, availability, checked, confirmation missing (UB-10) |
 | R3 | Workspaces: activation, static use cases, appearance (default/sidebar), required scopes | `ushell-declarative-model` §2 | ⚠️ appearance not evaluated, scopes checked against tags (UB-06, UB-09) |
-| R4 | Use-case instances: start, re-activate by instance key, tabs, modal, terminate | `ushell-declarative-model` §3-4 | ⚠️ UoW-equality instead of instance key; modal via `iconName` hack (UB-05, UB-06) |
-| R5 | Command pipeline: execution context, `mapDynamic`, confirmation, all command types | `ushell-interaction-dynamics` §2 | ⚠️ 3 of 7 types; no source context for widget-fired commands (UB-01, UB-03, UB-04, UB-13, UB-30) |
+| R4 | Use-case instances: start, re-activate by instance key, tabs, modal, terminate | `ushell-declarative-model` §3-4 | ⚠️ instance key ✅ (`modernization`); modal via `iconName` hack (UB-06) |
+| R5 | Command pipeline: execution context, `mapDynamic`, confirmation, all command types | `ushell-interaction-dynamics` §2 | ⚠️ 4 of 7 types; source UoW for widget-fired commands ✅ (`modernization`) (UB-03, UB-04, UB-13, UB-30) |
 | R6 | Result return to source use case | `ushell-interaction-dynamics` §3 | ❌ (UB-02) |
 | R7 | `userInput://` dialog, `setting://` provider | `ushell-interaction-dynamics` §5 | ❌ (UB-07, UB-08) |
 | R8 | UoW persistence, restore, dirty/commit semantics, versioned formats | `ushell-interaction-dynamics` §6, §8 | ⚠️ persistence ✅, dirty ❌, no versioning (UB-11, UB-15) |
@@ -39,7 +39,7 @@ its own UI.
 | R10 | ApplicationScope runtime: current values, persistence, switch, dependent constraints, scope selection | `ushell-declarative-model` §8 | ⚠️ definition and value mixed; unknown keys dropped (UB-22, UB-23) |
 | R11 | Token service: issue, validate, store, renew, single flight, login overlay | `ushell-data-auth-scope` §2-3 | ⚠️ issue/login ✅, renewal ❌ (UB-20) |
 | R12 | Data/service resolution: datastores, datasources by UID, services by name, side channel | `ushell-data-auth-scope` §1, §4 | ⚠️ datastores ✅, UID/service lookup ❌, side channel inconsistent (UB-21, UB-22) |
-| R13 | Widget registry and WidgetHost bound per use-case instance | `ushell-widget-contract` | ⚠️ `if` cascade; unbound host; several members throw (UB-01, UB-12, UB-16, UB-17) |
+| R13 | Widget registry and WidgetHost bound per use-case instance | `ushell-widget-contract` | ⚠️ registry and bound host ✅ (`modernization`); bundles cannot register widgets (UB-16, UB-17) |
 | R14 | Remote widget loading (federation), later WebComponents | `ushell-widget-contract` §4 | ✅ federation |
 | R15 | Server command execution and progress | `ushell-server-commands` | ❌ (UB-30..33) |
 | R16 | Host API and embedding modes | `ushell-host-api` | ⚠️ ad-hoc globals, `headless` only (UB-40..44) |

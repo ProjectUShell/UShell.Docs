@@ -153,6 +153,23 @@ Target duties of every transport (FUSE and service proxy alike):
 - UB-20: add optional async token callback and `onUnauthorized` hook next to the existing parameters. Existing callers keep working unchanged.
 - UB-22: accept a side-channel configuration (transport, dimensions) and a per-call value factory.
 
+## 3b. Standard modules (`src/modules`, 2.0)
+
+Whole use cases that a `module.json` names in `widgetClass`. Each module exports one description
+(`StandardModule`: parameters, events, outputs, component) - the only source for the docs pages, the checks at
+runtime and the designer. Rules for a new module:
+
+- Build it on the bound component (`DataSourceTable`, `DataSourceForm`, ...), only add what a use case needs.
+- Read parameters with `useModuleContext(widget, parameters)`: aliases and defaults are resolved, objects keep their identity while the content is the same (the shell parses the state again on every rendering).
+- Every parameter needs type, title and description, choices their values; the test "are complete" checks it.
+- Working state: `useViewState` (`viewState` in the UoW, delayed, only on real changes, flushed on unmount). Values for commands: `updateUnitOfWork` and an entry in `outputs`.
+- Events: `fireModuleEvent(widget, name, args, ownEntity)`; keep a useful behavior without a command (dialog, details inside). Never call commands by fixed keys.
+- After writing records `announceRecordsChanged(entity)`; lists use `useRecordsChanged`.
+- No "Cancel" or "Close" when `canCloseUsecase(widget)` is false.
+- Use `moduleProblems` / `ModuleProblems` for mistakes in the description.
+- Register it in `standardModules.ts`, add a docs page (`ModulePages.tsx`, one example per parameter) and update `ushell-declarative-model/standard-modules.md`.
+- A form that stands alone shows the keys of parent records (`showParentKeys`); a table with `fixedValues` hides the fixed ones.
+
 ## 3a. Widget state and personal settings
 
 Decided 2026-11-06:

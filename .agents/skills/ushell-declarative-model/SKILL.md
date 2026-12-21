@@ -45,7 +45,9 @@ A use case description has a key, title (placeholders may resolve from the UoW),
 `WidgetClass` and `UnitOfWorkDefaults` (a dynamic parameter object, see section 7).
 
 `WidgetClass` addresses:
-- a built-in or CommonComponent widget by name (e.g. `guifad`, `guifadFuse`, `scopeSelection`, `login`, `debug`),
+- a **standard module** of CommonComponents by name: `table`, `form`, `guifad` (all parameters, events and
+  values for commands: [standard-modules.md](standard-modules.md)). Prefer them over own widgets,
+- a widget of the shell by name (`scopeSelection`, `login`, `debug`, `portfolioChooser`, `guifadFuse`),
 - a federated remote widget (JSON `{scope, module, url}`, see `UsecaseDescription.SetRemoteWidget`),
 - in future a WebComponent (keep the contract open for it).
 
@@ -66,11 +68,33 @@ an **instance key** computed from a pattern:
 The productive field for the pattern is `UsecaseDescription.SingletonActionkey`.
 
 ### Status quo
-- `SingletonActionkey` exists in the contract but is not evaluated.
-- ReactFrontend re-uses an existing instance if the use case is static for that workspace, or if the new UoW is **shallowly equal** to an existing instance's UoW (`WorkspaceManager.areEqual`).
+- Done (shell `modernization`, step Z1.1, UB-05): `singletonActionkey` is evaluated as in the table, against the current UoW of the running instances. The new start values are merged into the instance found, the rest of its state stays. A placeholder without a value identifies nothing: a new instance.
+- Without `singletonActionkey` an instance is re-used when it was **started with the same values** (`usecaseInstances.ts`, compared deeply) and still shows the same `recordKey`. Changes the widget makes to its UoW do not matter any more. Static use cases are always re-used.
+- Released shells (<= 3.2.32) compare the UoW shallowly: objects in it always lead to a new tab.
 
-### Refactoring & compatibility
-- UB-05: evaluate `SingletonActionkey` as an instance-key pattern. When empty, keep today's UoW-equality behavior unchanged.
+### Connecting use cases: events and commands
+A module does not know what comes next. The use case names a command per event below `events` in its
+UoW, the command starts the next use case and maps the values:
+
+```json
+{ "usecaseKey": "crm.customers", "widgetClass": "table",
+  "unitOfWorkDefaults": { "entityName": "Customer", "events": { "recordOpened": "crm.open-customer" } } },
+{ "usecaseKey": "crm.customer", "title": "Customer {recordLabel}", "widgetClass": "form",
+  "unitOfWorkDefaults": { "entityName": "Customer" } }
+
+{ "uniqueCommandKey": "crm.open-customer", "commandType": "start-usecase", "menuFolder": "",
+  "targetWorkspaceKey": "crm.workspace", "targetUsecaseKey": "crm.customer",
+  "initUnitOfWork": { "mapDynamic": [
+    { "use": "commandArgs://key", "for": "recordKey" },
+    { "use": "commandArgs://label", "for": "recordLabel" } ] } }
+```
+
+- Pass keys, not records: the target loads the current values, and the open tab is found again.
+- `menuFolder: ""` keeps the command out of the menu.
+- Several entities in one module (guifad, lookup links): a map per entity, `"recordOpened": { "Customer": "crm.open-customer", "Order": "crm.open-order" }`. A plain key applies to the own entity of the module only.
+- Selection: toolbar commands (`menuOwnerUsecaseKey`) read `unitOfWork://selectedKeys.0`; map it to `fixedValues.<ForeignKey>` of a `table` to show the children of the selected record.
+- A layout can be passed on as well (`unitOfWork://layoutDescription` for `layoutDescription`) instead of writing it twice.
+- Working example: `UShell.DemoApp/dotnet/src/DemoApp.DepotManagement/module.json`, workspace `depot.CustomerDesk`.
 
 ## 4. Appearance of use cases (modal)
 

@@ -19,7 +19,7 @@ Most modules need no bundle.
 
 1. **Model the use-case graph** on paper: workspaces, static browsers, dynamic editors, modal dialogs, commands between them, what each UoW contains, which values flow where (`mapDynamic`), what returns (`ApplyResult`), required ApplicationScope dimensions, RuntimeTags for visibility/availability.
 2. **Declare data and services**: one datastore per backend repository (FUSE endpoint with schema), services for non-CRUD operations, server commands for long-running actions. Reference token sources by UID. No URL ends up in widget code.
-3. **Write `module.json` with CommonComponents widgets only** (`guifad`, `guifadFuse`, `scopeSelection`, ...). Run it. Most CRUD, master-detail and selection scenarios should be complete at this point.
+3. **Write `module.json` with standard modules only** (`table`, `form`, `guifad`, see `ushell-declarative-model/standard-modules.md`; connect them with `events` and commands, `ushell-declarative-model` §3). Run it. Most CRUD, master-detail and selection scenarios should be complete at this point.
 4. **Identify real gaps.** For each gap decide:
    - generic gap -> CommonComponents or shell backlog item (preferred),
    - genuinely specialized visualization/interaction -> custom widget in a module bundle.
@@ -203,7 +203,8 @@ prop set (e.g. `selectedRecord` instead of `selectedRecords`, no `getId`, `useCl
 
 | Need | Use | Own bundle code |
 |---|---|---|
-| Browse/edit an entity graph from a FUSE datastore | built-in widget `guifad` in `module.json` (case A) | none |
+| Browse/edit an entity graph from a FUSE datastore | standard module `guifad` in `module.json` (case A) | none |
+| One list, a form for a record, the children of a record | standard modules `table` and `form`, connected by commands (case A) | none |
 | Same, but with own toolbar, layout or entry logic | `Guifad` in a module entry component (case B) | thin entry |
 | One entity list with search, query editor, CRUD side panel, navigation | `EntityTable` over a host-resolved `IDataSource` (case C) | thin entry \+ layout |
 | Records that are not plain repository rows (merged, filtered, enriched) | own `IDataSource` wrapping the host datasource, shown in `EntityTable` (case D) | datasource class |
@@ -474,7 +475,8 @@ bypasses the declared datastores, token sources and side channel: never construc
 
 ### Status quo
 - Remote widgets are loaded by `FederatedComponentProxy` and receive **one prop `inputData`**, which carries the `IWidget` (`state` + `widgetHost`). Write remote widgets against that prop name. The built-in wrappers inside CommonComponents use a different prop (`widget`), so they are not a template for a remote widget - see DD-01.
-- Built-in widgets are selected by name in `WorkspaceManager.renderWidget`. Each one reads a fixed, undocumented set of UoW fields; the table in `ushell-design-debt` DD-02 is the contract a `module.json` writes against.
+- Standard modules are selected by name from the registry of CommonComponents and describe their parameters (`standard-modules.md`); wrong or missing parameters are shown in the use case. The remaining widgets of the shell read a fixed set of UoW fields (`ushell-design-debt` DD-02).
+- Own widgets next to standard modules: call `announceRecordsChanged(entityName)` after saving and `useRecordsChanged(entityName, reload)` for own lists, then everything open shows the same data. `widgetHost.closeUsecase?.()` closes the own tab or modal.
 - **Stand-alone development with `LocalWidgetHost` does not work today**: it is not exported from npm `ushell-common-components` (DD-04). Either export it first (additive) or develop the widget inside the shell.
 - Relative URLs in `module.json` resolve against the module for **federated widget URLs** and (shell `modernization`, step 4) for `services[].providerArguments.url`; datastore and datasource URLs do not (DD-07). Keep those absolute or host-supplemented for now.
 - Keys are global after loading: the shell merges all module descriptions into one, so `usecaseKey`, workspace keys and `UniqueCommandKey` collide silently across modules (DD-08). Prefix them per module.
@@ -489,7 +491,7 @@ bypasses the declared datastores, token sources and side channel: never construc
 ### Refactoring & compatibility
 - UB-51: provider registration for module bundles.
 - UB-52: starter template (module.json + optional bundle + stand-alone harness).
-- UB-17: widget registry, so bundles can also contribute named widgets.
+- UB-17: the registry exists (step Z1.1); open: bundles contribute named widgets.
 - UB-21: resolve services by name from the module description.
 - UB-26: central frontend AuthTokenManager (URLs, tokens, claims -> RuntimeTags, side channel).
 - UB-27: rename `tokenSourceUid` to `tokenSourceId`; accept both during the transition.

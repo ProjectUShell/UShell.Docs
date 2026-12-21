@@ -72,12 +72,12 @@ UoW.selectedCustomer.id ──┐
 
 ### Status quo
 - `WorkspaceManager.executeCommand(command, input, sourceUseCaseUow)` has the right shape.
-- **Only the use-case `CommandBar` passes the source UoW.** `WidgetHost.fireEvent`, the global menu and `tryStartGuifad` pass `{}`. So `unitOfWork://` is empty whenever a widget fires a command, which is the most common case for dynamic flows.
+- The use-case `CommandBar` and (shell `modernization`, step Z1.1, UB-01) `WidgetHost.fireEvent` pass the current source UoW, so `unitOfWork://` works for toolbar commands and for commands fired by widgets. The global menu passes `{}`. In released shells (<= 3.2.32) `fireEvent` passes `{}` as well: map from `commandArgs://` there.
 - `fireEvent` passes the widget's `args` as `input`, so `commandArgs://` already works from widgets.
 - The source use-case instance itself (not just its UoW) is not passed on, so nothing can be returned to it.
 
 ### Refactoring & compatibility
-- UB-01: the `WidgetHost` instance handed to a widget must be bound to that widget's use-case instance and pass instance and current UoW into `executeCommand`. Purely additive; commands that do not use `unitOfWork://` behave as before.
+- UB-01: done for the UoW (see above); the instance itself is not passed on yet (needed for UB-02).
 - UB-01: replace the positional `sourceUseCaseUow` parameter with an execution-context object internally. Keep the old signature as an overload while modules call it directly (`globalWorkspaceManager` is exposed on `globalThis`).
 
 ## 3. Returning results to the caller
