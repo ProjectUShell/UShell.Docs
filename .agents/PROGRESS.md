@@ -562,7 +562,20 @@ The value of CC lies in binding data sources (FUSE-fx) easily. G5 in three parts
 - The browser tool cannot drop with native drag and drop (also not on a bare test element): test with dispatched
   `DragEvent`s, and by hand.
 
-### 6.2 Remaining group: G9 icons
+### 6.2 G9 (icons) - reviewed and committed 2026-12-21
+
+- `src/icons`: `Icon`, `iconSet` (150 icons in 7 groups, drawings of `lucide-react`), `iconAliases` (Font Awesome,
+  PrimeIcons, former `getIcon` names), `iconRegistry` (`registerIcons`; on `globalThis`, shared by shell and modules).
+- All own drawings in controls, guifad, reports and shell are replaced. The files in `_Icons` are deprecated shells
+  (`legacyIcon`) with their former props and units.
+- Shell: `iconKey` in the menu; `iconName` of the usecase, otherwise of the workspace, in the workspace tabs
+  ("modal" is still a marker, no icon). `TabItem.icon` in CC.
+- Size: about 12 kB compressed for the whole set; modules get it from the shell.
+- `lucide-react` is a new dependency of CC. Installing it needs the local ModuleBase tgz until 1.1.0 is published.
+- Docs: Components > Basics > Icon (search, click copies the name). Showcase: page "Theme".
+- Found on the way (not caused by G9, fixed): the side menu covered the content. The stylesheet of a module comes after
+  the one of the shell; its `.fixed` beat `lg:static`. The menu uses `max-lg:fixed` now.
+
 ### 6.3 New components for administrative software (user selects/prioritizes; spec first)
 
 ## Step 5 - CommonComponents review (2026-12-19, done - waiting for review)

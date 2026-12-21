@@ -47,6 +47,7 @@ column states that separately. A ❌ there is design debt DD-04, not a missing c
 | Entity selection (pick a record) | `EntitySelection` | ✅ | ❌ |
 | Reports | `components/report` | ✅ | ✅ |
 | Dashboard, card board | `src/boards`, `binding/DataSourceKanban` | ✅ `Dashboard` (arranged by the user), `KanbanBoard`, `DataSourceKanban` | ✅ |
+| Icons | `src/icons` | ✅ `Icon`, `registerIcons`, 150 icons by name | ✅ |
 | Schema editor | `components/schema-editor` | ✅ | ❌ |
 | Charts | generic chart widget | ❓ | ❌ |
 | PDF viewing | generic viewer | ❌ | - |
@@ -190,6 +191,8 @@ Decided 2026-11-06:
 - **Module bundles generate only their own utilities:** `tailwindcss/theme` + `tailwindcss/utilities`
   (layers) + `theme.css`, `@source "./"`; no preflight, no base rules (they would reset the shell).
   Reference: `js/DemoApp.Todo/src/todo.css` in UShell.DemoApp.
+- Module stylesheets load after the one of the shell, so a plain utility of a module (`fixed`) beats a responsive one of
+  the shell (`lg:static`). In shell layout write one-sided variants that cannot conflict: `max-lg:fixed`.
 - Use the semantic tokens (`bg-surface`, `text-fg-muted`, `border-border`, `bg-primary`, `h-control`, ...) - no
   palette colors, no `dark:` pairs. Legacy tokens (`bg-content dark:bg-contentDark`, `prim1..11`, ...) still work and
   follow the look, but are deprecated; components are migrated group by group (step 6.2).
@@ -253,6 +256,9 @@ Decided 2026-11-06:
   formatted by `format` / `categoryFormat` (DataTable types + `duration` in ms). Keep `tableToggle` on (the
   accessible form); pass `loading` / `error` / `onRetry` instead of swapping the chart for own placeholders. Give
   series an explicit `color` slot when filters add or remove series. Old report charts are shells over these.
+- Icons: `<Icon name='pencil' />`, never an own svg or a new file in `_Icons`; alone and with a meaning only with
+  `label`. Missing in the set: `registerIcons` in the module, a new entry in `iconSet` only if several products need it.
+  `iconKey` / `iconName` in module.json take the same names (`fa-...` too).
 - Records that pass through states: `DataSourceKanban` (`columnField`, `cardFields`, `priorityField`, `limits`; saves
   moves itself). `KanbanBoard` only for cards without data source: save all `changedCards` of `onMove`.
 - Start pages with figures and charts: `Dashboard` with `cards` (stable `id`, `width` of 12, `height` in rows) and a
