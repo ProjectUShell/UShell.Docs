@@ -764,7 +764,19 @@ Decisions of the user:
   filter of the whole group; "26.076,8 EUR" in key figures; tables ignored a start sorting by a field that is no column.
 - Own reports of users are stored in their browser; storing them on a server needs an `IReportRepository` with backend (open).
 - Demo: "Dashboard" and "Reports" in the depot module, `module.json` only.
-- Next: Z1.2 c wizard, import, documents, file explorer; d text/markdown, external page, start page with tiles.
+
+### Z1.2 c (2026-12-21): assistant, import, documents, file explorer
+
+- CC `src/modules`: `wizard` (alias `assistant`), `import`, `documents`, `files` (alias `file-explorer`); shared `fileModules.tsx`
+  (service by name, upload rules, record of the documents from `fixedValues` by the relation of the schema).
+- New parameter types for the designer: 'texts' (list of texts), 'service' (entry of `services`). Fields named inside of lists are
+  checked now, for example those of the steps.
+- The condition of a step is declarative (`when: { Field: value or list }`); more than equal values is not possible yet.
+- Shell, found on the way: closing a use case that had just opened another tab led to the first tab; fixed tabs stored by a
+  released shell never got changed start values.
+- Demo: `services` in the `module.json` of the depot module, `PrimaryUiTokenSourceBinder.BindServices` (B-01 also concerns services);
+  "New customer", "Import customers", "Files", documents in "Customer File".
+- Next: Z1.2 d text/markdown, external page, start page with tiles.
 
 ## Step 5 - CommonComponents review (2026-12-19, done - waiting for review)
 

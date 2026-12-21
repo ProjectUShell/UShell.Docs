@@ -207,6 +207,8 @@ prop set (e.g. `selectedRecord` instead of `selectedRecords`, no `getId`, `useCl
 | One list, a form for a record, the children of a record | standard module `list-detail`, or `table` and `form` connected by commands (case A) | none |
 | Records by status, by date, by date and person | standard modules `kanban`, `calendar`, `timeline` | none |
 | Key figures, charts, overview page, reports of the users | standard modules `figure`, `chart`, `dashboard`, `reports` | none |
+| Enter a record step by step, read in CSV or Excel | standard modules `wizard`, `import` | none |
+| Documents of a record, folders with files | standard modules `documents`, `files` (backend: `IAfsRepository` as UJMW service) | none |
 | Same, but with own toolbar, layout or entry logic | `Guifad` in a module entry component (case B) | thin entry |
 | One entity list with search, query editor, CRUD side panel, navigation | `EntityTable` over a host-resolved `IDataSource` (case C) | thin entry \+ layout |
 | Records that are not plain repository rows (merged, filtered, enriched) | own `IDataSource` wrapping the host datasource, shown in `EntityTable` (case D) | datasource class |

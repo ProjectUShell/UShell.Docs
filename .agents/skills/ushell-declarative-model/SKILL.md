@@ -46,7 +46,8 @@ A use case description has a key, title (placeholders may resolve from the UoW),
 
 `WidgetClass` addresses:
 - a **standard module** of CommonComponents by name: `table`, `form`, `list-detail`, `guifad`,
-  `kanban`, `calendar`, `timeline`, `chart`, `figure`, `dashboard`, `reports` (all parameters, events and
+  `kanban`, `calendar`, `timeline`, `chart`, `figure`, `dashboard`, `reports`,
+  `wizard`, `import`, `documents`, `files` (all parameters, events and
   values for commands: [standard-modules.md](standard-modules.md)). Prefer them over own widgets,
 - a widget of the shell by name (`scopeSelection`, `login`, `debug`, `portfolioChooser`, `guifadFuse`),
 - a federated remote widget (JSON `{scope, module, url}`, see `UsecaseDescription.SetRemoteWidget`),
@@ -71,7 +72,7 @@ The productive field for the pattern is `UsecaseDescription.SingletonActionkey`.
 ### Status quo
 - Done (shell `modernization`, step Z1.1, UB-05): `singletonActionkey` is evaluated as in the table, against the current UoW of the running instances. The new start values are merged into the instance found, the rest of its state stays. A placeholder without a value identifies nothing: a new instance.
 - Without `singletonActionkey` an instance is re-used when it was **started with the same values** (`usecaseInstances.ts`, compared deeply) and still shows the same `recordKey`. Changes the widget makes to its UoW do not matter any more. Static use cases are always re-used.
-- The UoW of open use cases is stored in the browser. Changed `unitOfWorkDefaults` reach stored use cases as long as neither user nor widget changed the value (`withCurrentDefaults`). Released shells (<= 3.2.32) keep the old values until the local storage is cleared: rename the use case there when a change has to arrive.
+- The UoW of open use cases is stored in the browser. Changed `unitOfWorkDefaults` reach stored use cases as long as neither user nor widget changed the value (`withCurrentDefaults`). Fixed use cases stored by a released shell take over all current values once. Released shells (<= 3.2.32) keep the old values until the local storage is cleared: rename the use case there when a change has to arrive.
 - Released shells (<= 3.2.32) compare the UoW shallowly: objects in it always lead to a new tab.
 
 ### Connecting use cases: events and commands
@@ -103,8 +104,16 @@ UoW, the command starts the next use case and maps the values:
 - `chart`: `groupBy` a field or a period (`month(BookingDate)`), `value` `count(1)` / `sum(Amount)`. A chart needs several groups: with one value per group for all records take a `figure`. `figure` with `dateField` shows the last complete period and compares it with the one before.
 - The records behind a value: `"events": { "recordsOpened": "crm.show-orders" }`; the command maps `commandArgs://filter` to `filter` of a `table` (and `commandArgs://label` to a placeholder of the title). Without a command a dialog shows them.
 - `chart`, `figure` and `reports` load the records and evaluate them in the browser (`maxRecords`, default 10,000; only counting without `dateField` is done by the server). For large tables narrow them with `filter` or use a report service of the backend in an own widget.
+- `wizard` for records that are created rarely or have many fields: `steps` with `title`, `fields`, `optional`, `summary: true` for the last one; `"when": { "CountryId": 3 }` shows a step only for these values. Put the deciding values into an early step. Without `steps` the sections (`partitions`) of the layout become steps. Usual: `closeAfterSave: true` and `"events": { "saved": "<command that opens the record>" }`.
+- `import`: `keyFields` tell which records exist already, `allowUpdate` lets the user change them, `columnNames` (`[{ "field": "LastName", "names": ["Surname"] }]`) finds other headings. Lookups are found by their label.
+- `documents`: files of a record. An entity describes them (foreign key, `FileName`, `FileKey`, optional `FileSize`, `ContentType`, `UploadedAt`, `Category`), the contents are behind a service. Usual as detail: `{ "title": "Documents", "widgetClass": "documents", "keyField": "PersonId", "unitOfWorkDefaults": { "entityName": "PersonDocument", "fileService": "crm.files" } }`. Without the key of the record the documents are only shown.
+- `files`: folders and files of a service without entity (`fileService`, `directory`, `rootLabel`).
+- `fileService` names an entry of `services` in the module description; its url is a UJMW endpoint for `IAfsRepository`, relative urls start at the folder of the `module.json`:
+  `"services": [{ "serviceName": "crm.files", "providerClass": "proxy", "providerArguments": { "url": "api/v1/files", "tokenSourceUid": "..." } }]`.
+  `accept`, `maxSizeMb` and `directory` are convenience only: the service must check type, size, folder and rights itself.
+- Values the server cannot take empty (non-nullable foreign keys and dates) need `"required": true` in the `fieldLayouts`, otherwise saving fails with "request DTO ... could not be deserialized".
 - A layout can be passed on as well (`unitOfWork://layoutDescription` for `layoutDescription`) instead of writing it twice.
-- Working example: `UShell.DemoApp/dotnet/src/DemoApp.DepotManagement/module.json`, workspaces `depot.CustomerDesk` and `depot.Dashboard`.
+- Working example: `UShell.DemoApp/dotnet/src/DemoApp.DepotManagement/module.json`, workspaces `depot.CustomerDesk` (with `depot.NewCustomer`, `depot.PersonImport`), `depot.CustomerFile`, `depot.Files` and `depot.Dashboard`.
 
 ## 4. Appearance of use cases (modal)
 

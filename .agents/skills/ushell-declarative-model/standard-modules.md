@@ -92,7 +92,7 @@ Also: `master-detail`.
 | `storeName` | text |  | Key of the data store, only needed when several stores have an entity of this name. |
 | `details` | list of objects | `[{"title":"Details","widgetClass":"form"}]` | Modules for the selected record, several ones as tabs. Layout and "Read only" are taken over when the entry does not set them. |
 | `details[].title` | text | **required** | Shown when there are several details. |
-| `details[].widgetClass` | module | **required** | form for the record itself; table, kanban, calendar or timeline for what belongs to it. |
+| `details[].widgetClass` | module | **required** | form for the record itself; table, documents, kanban, calendar or timeline for what belongs to it. |
 | `details[].keyField` | text |  | Field of the other entity with the key of the selected record, for example CustomerId. Without it the module gets the selected record itself (recordKey). |
 | `details[].unitOfWorkDefaults` | moduleParameters |  | Parameters of the module, with a foreign key at least entityName. |
 | `layoutDescription` | layout |  | Layout description with one entry per entity: labels, columns of the table, sections of the form, value formats. |
@@ -391,3 +391,119 @@ Reports over one entity that users build themselves: groups, values, filter, as 
 | `reports[].limit` | number | `20` | Number of groups that are shown. |
 | `report` | text |  | Name of the report that is open first. Default: the list of the reports. (per start) |
 | `storageKey` | text |  | Own reports are kept in the browser of the user, by default together for all use cases of the entity. Another key separates them. |
+
+## `wizard` - Assistant
+
+Creates or edits a record step by step, with checks per step and a summary. Steps can depend on values entered before. An entry can be continued later.
+
+Also: `assistant`.
+
+| Parameter | Type | Default | Meaning |
+|---|---|---|---|
+| `entityName` | entity | **required** | Name of the entity of the record. Also: `rootEntityName`. |
+| `recordKey` | recordKey |  | The record to edit. Without a key the assistant creates a new record. (per start) |
+| `defaultValues` | values |  | Start values of a new record, the user can change them. (per start) |
+| `storeName` | text |  | Key of the data store, only needed when several stores have an entity of this name. |
+| `steps` | list of objects |  | Default: one step per section (partition) of the layout and a summary. Labels, checks and inputs come from the schema and the layout as in the form. |
+| `steps[].title` | text | **required** | Name of the step. |
+| `steps[].fields` | fields |  | The fields of this step. |
+| `steps[].when` | values |  | The step only exists with these values, for example { "CountryId": 3 } or { "CountryId": [3, 4] }. |
+| `steps[].optional` | boolean | `false` | Shows "Skip". |
+| `steps[].summary` | boolean | `false` | The step lists all values of the other steps, usually the last one. |
+| `steps[].description` | text |  | Text below the title. |
+| `steps[].icon` | text |  | Name of an icon instead of the number. |
+| `title` | text |  | Heading above the content. Not needed when the tab already says it. |
+| `layoutDescription` | layout |  | Layout description with one entry per entity: labels, columns of the table, sections of the form, value formats. |
+| `orientation` | "horizontal", "vertical" | `"horizontal"` | Where the list of the steps is. |
+| `columns` | "auto", 1, 2, 3 | `"auto"` | Number of fields next to each other. |
+| `labelPosition` | "top", "left" | `"top"` | Where the labels are. |
+| `finishLabel` | text |  | Default: "Create" for a new record, otherwise "Save". |
+| `finishedText` | text |  | Shown after saving, for example what happens next. |
+| `navigation` | "visited", "free" | `"visited"` | Which steps the user can choose directly. |
+| `closeAfterSave` | boolean | `false` | Closes the tab or the dialog after saving. Off, and in fixed tabs: a message and "Enter another one". |
+
+| Event | When | `commandArgs://` |
+|---|---|---|
+| `saved` | The record was saved, for example to open it in a tab. | `entityName`, `key`, `label`, `record`, `wasNew` |
+| `cancelled` | The assistant was closed with "Cancel". | `entityName`, `key` |
+
+## `import` - Import
+
+Assistant for CSV and Excel files and for copied cells: assign the columns, correct mistakes, create new records and change existing ones.
+
+| Parameter | Type | Default | Meaning |
+|---|---|---|---|
+| `entityName` | entity | **required** | Name of the entity whose records are created. Also: `rootEntityName`. |
+| `fixedValues` | values |  | All new records get these values, for example the key of the customer. The fields are not offered for columns. (per start) |
+| `storeName` | text |  | Key of the data store, only needed when several stores have an entity of this name. |
+| `fields` | fields |  | Only these fields can be filled. Default: all that can be set. |
+| `hiddenFields` | fields |  | These fields are not offered. |
+| `columnNames` | list of objects |  | Columns with the name or the label of a field are found anyway. This is for files with other headings. |
+| `columnNames[].field` | field | **required** | Field of the entity. |
+| `columnNames[].names` | list of texts | **required** | List of the headings, for example ["Surname", "Nachname"]. |
+| `keyFields` | fields |  | Fields that tell whether a record exists already. Default: a unique index. The user can change them. |
+| `title` | text |  | Heading above the content. Not needed when the tab already says it. |
+| `layoutDescription` | layout |  | Layout description with one entry per entity: labels, columns of the table, sections of the form, value formats. |
+| `allowUpdate` | boolean | `false` | The user can choose to change existing records. Off: they are skipped. |
+| `existing` | "skip", "update" | `"skip"` | Only with "Change existing records". |
+| `warnRows` | number | `10000` | The rows are stored one by one, large files take a while. |
+
+| Event | When | `commandArgs://` |
+|---|---|---|
+| `imported` | Rows were stored. Open tables of the entity load again by themselves. | `entityName`, `created`, `updated`, `skipped`, `failed` |
+
+## `documents` - Documents
+
+The documents of a record: upload, preview, download, rename, delete. An entity describes the files, their contents are behind a service. Typically a detail of list-detail.
+
+| Parameter | Type | Default | Meaning |
+|---|---|---|---|
+| `entityName` | entity | **required** | Name of the entity that describes the files, for example PersonDocument. Also: `rootEntityName`. |
+| `fileService` | name in `services` | **required** | Name of a service in "services" of the module description. Behind it is an IAfsRepository of the AbstractFileSystem (folder, database, cloud storage). |
+| `fixedValues` | values |  | The record the documents belong to, for example { "PersonId": 5 } (keyField in the details of list-detail). Further values are set in new documents and filter the shown ones. Without the record the documents are only shown. (per start) |
+| `filter` | filter |  | Filter the user neither sees nor removes, for everything beyond equal values. |
+| `storeName` | text |  | Key of the data store, only needed when several stores have an entity of this name. |
+| `documentFields` | object |  | Only necessary when the fields have other names than the usual ones. |
+| `documentFields.name` | field |  | Default: FileName, Name or Title, when it exists. |
+| `documentFields.key` | field |  | Default: FileKey, ContentKey, ContentId or StorageKey, when it exists. |
+| `documentFields.size` | field |  | Default: FileSize, Size, FileSizeBytes or Length, when it exists. |
+| `documentFields.contentType` | field |  | Default: ContentType or MimeType, when it exists. |
+| `documentFields.modified` | field |  | Default: UploadedAt, ModifiedAt, CreatedAt or Date, when it exists. |
+| `documentFields.category` | field |  | Default: Category or DocumentType, when it exists. |
+| `title` | text |  | Heading above the content. Not needed when the tab already says it. |
+| `layoutDescription` | layout |  | Layout description with one entry per entity: labels, columns of the table, sections of the form, value formats. |
+| `view` | "list", "tiles" | `"list"` | The user can change it when the switch is shown. |
+| `preview` | "dialog", "panel", "none" | `"dialog"` | Pictures, PDF, texts, video and audio. |
+| `showSearch` | boolean | `true` | Search by the name of the file. |
+| `showViewSwitch` | boolean | `true` | The user chooses between list and tiles. |
+| `accept` | text |  | Extensions and types as in html, for example .pdf,image/*. The server has to check it as well. |
+| `maxSizeMb` | number |  | In megabytes. Default: no limit here. |
+| `maxFiles` | number |  | Per record. Default: no limit. |
+| `duplicates` | "reject", "rename", "allow" | `"reject"` | What happens to a file whose name exists already. |
+| `pasteAnywhere` | boolean | `false` | Copied files and screenshots are added, no matter where the cursor is. |
+| `readOnly` | boolean | `false` | Only show and download. |
+
+## `files` - File explorer
+
+Folders and files of a service: upload, preview, download, move, copy, rename, delete. For the documents of a record use documents.
+
+Also: `file-explorer`.
+
+| Parameter | Type | Default | Meaning |
+|---|---|---|---|
+| `fileService` | name in `services` | **required** | Name of a service in "services" of the module description. Behind it is an IAfsRepository of the AbstractFileSystem (folder, database, cloud storage). |
+| `directory` | text |  | The user cannot leave this folder. That is no protection: the server decides who may read what. Default: the root of the service. |
+| `folder` | text |  | Path below the root folder, for example /2026/invoices. (per start) |
+| `title` | text |  | Heading above the content. Not needed when the tab already says it. |
+| `rootLabel` | text | `"Files"` | Shown instead of the path of the root folder. |
+| `view` | "list", "tiles" | `"list"` | The user can change it when the switch is shown. |
+| `preview` | "dialog", "panel", "none" | `"dialog"` | Pictures, PDF, texts, video and audio. |
+| `showSearch` | boolean | `true` | Search by the name of the file. |
+| `showViewSwitch` | boolean | `true` | The user chooses between list and tiles. |
+| `accept` | text |  | Extensions and types as in html, for example .pdf,image/*. The server has to check it as well. |
+| `maxSizeMb` | number |  | In megabytes. Default: no limit here. |
+| `readOnly` | boolean | `false` | Only show and download. |
+
+| Output (`unitOfWork://`) | Meaning |
+|---|---|
+| `selectedFiles` | List of the keys of the selected files; the first one is selectedFiles.0. |
