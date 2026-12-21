@@ -510,7 +510,7 @@ The value of CC lies in binding data sources (FUSE-fx) easily. G5 in three parts
   nothing; `ReportServiceConnector.generateReport` swallows errors. Stored `horizontal: true` means upright columns
   (recharts layout name): keep the stored meaning, relabel it in the editor.
 
-### 6.2 G8a (charts) - committed 2026-12-21
+### 6.2 G8a (charts) - committed 2026-12-21 (CC `34d6825`, DemoApp `9be8653`, Docs `0f6171f`)
 
 - `src/charts`: `chartModel` (colors, formats, round axis values, pie slices), `ChartFrame` (title, legend, states,
   table view), `CartesianCharts`, `PieChart`, `StatTile`; exported from the index.
@@ -523,7 +523,17 @@ The value of CC lies in binding data sources (FUSE-fx) easily. G5 in three parts
 - Docs: section "Charts" (overview, StatTile, BarChart, LineChart, AreaChart, PieChart), tokens page; showcase page
   "Charts".
 
-### 6.2 Remaining groups: G8b - G8c - G9 icons
+### 6.2 G8b (reports) - 2026-12-21, waiting for review (not committed)
+
+- `components/report/reportEvaluation.ts` groups and aggregates records; rows have the format of the FUSE-fx report
+  service plus period keys (`month(BookingDate)`), gaps between periods are filled with 0.
+- `DataSourceReportService` (pages of 1000, sorted by key, cap 10,000, 30 s cache), `DataSourceChart` in `binding`.
+- `ReportManager`, `ReportEditor`, `ReportExplorer`, `ReportResultViewer` rebuilt; same props and stored format.
+  All points of the G8b to-do list above are done. Old stored values that cannot be parsed stay untouched.
+- `multiAxis` and `stacked` of a report are documented as without effect.
+- Docs: `DataSourceChart`, `ReportManager` (section "Charts and reports"); showcase page "Reports".
+
+### 6.2 Remaining groups: G8c - G9 icons
 ### 6.3 New components for administrative software (user selects/prioritizes; spec first)
 
 ## Step 5 - CommonComponents review (2026-12-19, done - waiting for review)

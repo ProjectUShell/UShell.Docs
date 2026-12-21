@@ -253,6 +253,11 @@ Decided 2026-11-06:
   formatted by `format` / `categoryFormat` (DataTable types + `duration` in ms). Keep `tableToggle` on (the
   accessible form); pass `loading` / `error` / `onRetry` instead of swapping the chart for own placeholders. Give
   series an explicit `color` slot when filters add or remove series. Old report charts are shells over these.
+- Charts and reports of a data source: `DataSourceChart` (`groupBy`, `splitBy`, `value`, `filter`) instead of loading
+  and summing records by hand; group dates by period with `month(Field)` (year, quarter, day); the clicked point has a
+  `filter` for a `DataSourceTable`. User-defined reports: `ReportManager1` with `DataSourceReportService` (browser, at
+  most `maxRecords` = 10,000 records, never hide the "Incomplete" note) or `ReportServiceConnector` (backend, large
+  tables, no periods). Create the service with `useMemo` (it caches the records).
 - Workspaces: `PageHeader` on top, `SplitPane` for master/detail, `MultiPanelLayout` for guifad-like side panels.
 - Positioning (tooltips, menus, lists) uses `@floating-ui/react`; overlays render in a portal.
 - Developer documentation: `npm run demo` (http://localhost:3010), source `src/demo/docs/`. A new or reworked
