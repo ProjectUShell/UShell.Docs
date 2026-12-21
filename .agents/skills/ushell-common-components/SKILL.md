@@ -62,6 +62,7 @@ column states that separately. A ❌ there is design debt DD-04, not a missing c
 | QR code display (and optionally scan) | generic component; reference port of the legacy QR widget | ❌ (UB-61) | - |
 | Wizard mechanics | `src/wizard`, `controls/Stepper` | ✅ `Wizard`, `useWizard`, `WizardSummary`, `DataSourceWizard` (record of a data source), `Stepper` | ✅ |
 | CSV / Excel import | `src/import` | ✅ `ImportWizard`, `DataSourceImport`, `readTable` | ✅ |
+| Calendar and timeline | `src/calendar` | ✅ `Calendar`, `Timeline`, `DataSourceCalendar`, `DataSourceTimeline` | ✅ |
 
 ### The public surface is part of the layer contract
 
@@ -271,6 +272,13 @@ Decided 2026-11-06:
   everything else, `readTable` without user interface. Keep `fields` constant (`useMemo`). `allowUpdate` only when it is
   wanted. One request per row, no transaction: "all or nothing" and more than some thousand rows need `saveRows` or an
   import on the server. Never guess numbers or dates of files (`detectFormats` returns `unclear`: ask).
+- "What is when": `DataSourceCalendar` (`startField`, `endField`, `categoryField`); "who is busy when":
+  `DataSourceTimeline` (plus `rowField`, usually a lookup, `rowGroupField`). Own data: `Calendar` / `Timeline` with
+  `applyCalendarChange`. They need a height. The end of an all-day entry is its last day (inclusive). An entry without
+  end is one day in the calendar and open in the timeline. Dates are wall time (minutes, `calendarModel.ts`): never
+  calculate days with local `Date` objects (summer time). No series rules, no dependencies between bars, no time zones.
+- Moves that are saved at once: `useOptimisticUpdates` (`src/binding`, also used by `DataSourceKanban`): shown at once,
+  saved one after the other, taken back with a message when the server refuses.
 - Never name an optional function of an options object like a method of `Object` (`valueOf`, `toString`): it is never
   missing.
 - In components with own arbitrary grid classes do not add `grid-cols-1`: the style sheet of a module wins over it.

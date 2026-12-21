@@ -588,7 +588,7 @@ FUSE-fx binding where it makes sense, docs, showcase, tests, review.
 | 2 | 3 | Wizard: steps with validation, saved intermediate state, summary | done (2026-12-21) |
 | 3 | 5 | File upload and document list with preview (PDF, images) | done (2026-12-21) |
 | 4 | 9 | Import assistant for CSV/Excel: map columns, show errors, take over (uses the wizard) | done (2026-12-21) |
-| 5 | 10 | Calendar and timeline | open |
+| 5 | 10 | Calendar and timeline | done (2026-12-21) |
 | 6 | 6 | History and comparison of changes: who, when, old -> new | open |
 
 All others are in `BACKLOG.md`.
@@ -645,6 +645,22 @@ All others are in `BACKLOG.md`.
 - Uploads keep their target per file (`useFileUpload.add(files, context)`); one refresh for all uploads finished within 250 ms.
 - Testing: jsdom has no DragEvent (`ctrlKey` has to be defined on the event); injecting files into the hidden input without
   the Upload button uses the last chosen folder.
+
+#### 6.3-10 Calendar and timeline - reviewed and committed 2026-12-21
+
+- `src/calendar`: `calendarModel.ts` (dates as wall time, lanes, conflicts, header; no React), `useEntryEditing.ts` (mouse
+  and keyboard for both), `Calendar`, `Timeline`; `src/binding`: `useCalendarRecords.tsx` (filter of the visible time,
+  categories, form, undo), `DataSourceCalendar`, `DataSourceTimeline`, `useOptimisticUpdates.ts` (taken out of
+  `DataSourceKanban`).
+- Decisions of the user: built without a library; recurring appointments only as single records; a move is saved at once,
+  with "Undo" in the message, and goes back when the server refuses.
+- No conversion between all-day and timed entries by dragging: in the form. In the timeline moving changes days only.
+  With a finger the page scrolls, entries are changed in the form.
+- Not included: Outlook, reminders, dependencies between bars, time zones per entry, virtual rows (200 are loaded).
+- F-19 again: a new record needs `defaultValues` for values the server does not accept empty (todo: Priority, Done, CreatedAt).
+- A module bundle is copied into the host by `dotnet build`: after a rebuild of only the module, stop the host and build.
+- Checks: CC 499 and shell 47 tests, builds, docs; showcase page "Calendar & Timeline" against the real server (move by
+  mouse and keyboard, undo, create, delete; database compared, no test data left).
 
 #### 6.3-9 Import assistant - reviewed and committed 2026-12-21
 
