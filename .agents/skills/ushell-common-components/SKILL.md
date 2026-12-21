@@ -61,6 +61,7 @@ column states that separately. A ❌ there is design debt DD-04, not a missing c
 | Server command progress/notification area | generic progress UI | ❌ (UB-32) | - |
 | QR code display (and optionally scan) | generic component; reference port of the legacy QR widget | ❌ (UB-61) | - |
 | Wizard mechanics | `src/wizard`, `controls/Stepper` | ✅ `Wizard`, `useWizard`, `WizardSummary`, `DataSourceWizard` (record of a data source), `Stepper` | ✅ |
+| CSV / Excel import | `src/import` | ✅ `ImportWizard`, `DataSourceImport`, `readTable` | ✅ |
 
 ### The public surface is part of the layer contract
 
@@ -265,6 +266,14 @@ Decided 2026-11-06:
   `fields`, also with own `render`: server errors, "Skip" and the summary need them. Save once at the end. Progress goes
   to the unit of work with `onProgressChange` / `initialProgress` (null = finished, store that too). The shell keeps the
   unit of work unencrypted in the local storage of the browser: no personal or bank data on shared computers.
+- Import of CSV / Excel / copied cells: `DataSourceImport` for a data source (`fields` only for `aliases` and changes,
+  `keyFields` when there is no unique index, `defaultValues` for the parent record), `ImportWizard` with `saveRow` for
+  everything else, `readTable` without user interface. Keep `fields` constant (`useMemo`). `allowUpdate` only when it is
+  wanted. One request per row, no transaction: "all or nothing" and more than some thousand rows need `saveRows` or an
+  import on the server. Never guess numbers or dates of files (`detectFormats` returns `unclear`: ask).
+- Never name an optional function of an options object like a method of `Object` (`valueOf`, `toString`): it is never
+  missing.
+- In components with own arbitrary grid classes do not add `grid-cols-1`: the style sheet of a module wins over it.
 - Files: `FileInput` when they belong to a record that is not saved yet, `DataSourceDocuments` for the documents of a
   record (entity with file name, size, key; `saveDocuments` after creating the record), `AfsDocuments` for a plain folder,
   `AfsExplorer` for folders with subfolders (multiple selection, copy/move/rename/delete also of folders, search,

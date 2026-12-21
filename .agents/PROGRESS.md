@@ -587,7 +587,7 @@ FUSE-fx binding where it makes sense, docs, showcase, tests, review.
 | 1 | 4 | Business inputs: amount with currency, percent, IBAN, tax id, period, month/year, time/duration | done (2026-12-21) |
 | 2 | 3 | Wizard: steps with validation, saved intermediate state, summary | done (2026-12-21) |
 | 3 | 5 | File upload and document list with preview (PDF, images) | done (2026-12-21) |
-| 4 | 9 | Import assistant for CSV/Excel: map columns, show errors, take over (uses the wizard) | open |
+| 4 | 9 | Import assistant for CSV/Excel: map columns, show errors, take over (uses the wizard) | done (2026-12-21) |
 | 5 | 10 | Calendar and timeline | open |
 | 6 | 6 | History and comparison of changes: who, when, old -> new | open |
 
@@ -645,6 +645,23 @@ All others are in `BACKLOG.md`.
 - Uploads keep their target per file (`useFileUpload.add(files, context)`); one refresh for all uploads finished within 250 ms.
 - Testing: jsdom has no DragEvent (`ctrlKey` has to be defined on the event); injecting files into the hidden input without
   the Upload button uses the last chosen folder.
+
+#### 6.3-9 Import assistant - reviewed and committed 2026-12-21
+
+- `src/import`: `readTable` (`tableFile.ts` CSV, `xlsx.ts` own reader for values of .xlsx, no library), `importModel.ts`
+  (columns, formats, checks, repeated and existing rows; no React), `ImportWizard`, `DataSourceImport` (`importBinding.ts`:
+  references and existing records over FUSE filters).
+- Decisions of the user: own Excel reader instead of a library; existing records are skipped, changing them is an option;
+  rows are stored one by one and go on after errors, "all or nothing" only with an own function (`saveRows`).
+- Numbers and dates that can be read in two ways are asked. Repeated rows: skipped with key fields, asked without them.
+  Records without changes are not stored again.
+- The insert of FUSE is `AddOrUpdate`: with the primary key in the file existing records are always looked up first.
+- References are matched by label, key, then the fields of the free text search (indexed or `filterable == 2`).
+- `createRecordOf` (new record with start values) is shared by form and import.
+- Not included: .xls, Excel export, several entities per file, import on the server.
+- Rebuilding: stop host AND shell before packing (locked DLL, broken webpack cache).
+- Checks: CC 467 and shell 47 tests, builds; two workbooks written by ClosedXML; docs and showcase page "Import" in the
+  browser against the real server (insert, change, database compared, test persons deleted).
 
 #### 6.3-3 Wizard - reviewed and committed 2026-12-21
 
