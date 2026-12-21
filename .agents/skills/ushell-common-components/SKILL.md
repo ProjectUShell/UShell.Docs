@@ -248,6 +248,11 @@ Decided 2026-11-06:
   dialog above `lookupDialogThreshold`, default 50; open link via `RecordUiProvider` `openRecord`).
   guifad lists (`EntityTable`) select by row (click current, Ctrl / Shift multi, no checkboxes; `DataTable`
   `selectionStyle='row'` + `activeStyle='strong'`), show the GuiFAD dummy rows, and `maxRecords={1}` for 1:1.
+- Charts (`src/charts`): `BarChart`, `LineChart`, `AreaChart` (`data`, `categoryKey`, `series`), `PieChart`
+  (`donut`), `StatTile`. Never use recharts directly in widgets and do not add a second chart library. Values are
+  formatted by `format` / `categoryFormat` (DataTable types + `duration` in ms). Keep `tableToggle` on (the
+  accessible form); pass `loading` / `error` / `onRetry` instead of swapping the chart for own placeholders. Give
+  series an explicit `color` slot when filters add or remove series. Old report charts are shells over these.
 - Workspaces: `PageHeader` on top, `SplitPane` for master/detail, `MultiPanelLayout` for guifad-like side panels.
 - Positioning (tooltips, menus, lists) uses `@floating-ui/react`; overlays render in a portal.
 - Developer documentation: `npm run demo` (http://localhost:3010), source `src/demo/docs/`. A new or reworked

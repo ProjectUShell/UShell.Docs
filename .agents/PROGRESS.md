@@ -471,7 +471,7 @@ The value of CC lies in binding data sources (FUSE-fx) easily. G5 in three parts
 
 ### 6.2 G7c (guifad relations) - committed (CC 1c83f88, Docs 6b9049a)
 
-- Follow-up (user feedback): embedded groups sit directly below the fields inside the form scroll area
+- Follow-up (user feedback; committed CC 6da36be, Docs fa4fc90): embedded groups sit directly below the fields inside the form scroll area
   (`EntityForm` `children`), before they were pushed below the full-height form.
 
 - Entity layout (optional, JSON-compatible): `embeddedRelations` (navigation or entity names of 1:1 / 1:0..1
@@ -497,7 +497,33 @@ The value of CC lies in binding data sources (FUSE-fx) easily. G5 in three parts
   2.0.0. Browser: docs (embedded: create a profile; referrers; [...] dialog choose by double click; open link),
   shell depot person details, BFF users; no console errors.
 
-### 6.2 Remaining groups: G5c - G6 forms - G7 guifad - G8 reports/charts/kanban/dashboard - G9 icons
+### 6.2 G8 plan (reports, charts, kanban, dashboard; user decisions 2026-12-20)
+
+- G8a charts, G8b reports, G8c kanban + dashboard; a review by the user after each part.
+- Decisions: (1) ApexCharts removed (was not exported, no shells), recharts 2 -> 3; (2) reports are evaluated in the
+  browser (`DataSourceReportService`, at most 10,000 records, option, visible note when not all were loaded);
+  (3) the user can arrange and resize dashboard cards, stored; (4) issue text for the FUSE-fx report service in
+  `external-issues/`, FUSE-fx unchanged; (5) report "Favorites" stored in the browser, "New Folder" dropped
+  (folders come from the field "Folder").
+- To do in G8b: `ReportChartEditor` shows "avg" for existing values, changes have no effect, `min` is labeled
+  "Max"; `ReportEditor` uses the deprecated LogicalExpressionTree (-> `FilterBuilder`); Favorites / New Folder do
+  nothing; `ReportServiceConnector.generateReport` swallows errors. Stored `horizontal: true` means upright columns
+  (recharts layout name): keep the stored meaning, relabel it in the editor.
+
+### 6.2 G8a (charts) - committed 2026-12-21
+
+- `src/charts`: `chartModel` (colors, formats, round axis values, pie slices), `ChartFrame` (title, legend, states,
+  table view), `CartesianCharts`, `PieChart`, `StatTile`; exported from the index.
+- Tokens `--us-chart-1..8`, light and dark, validated with the dataviz palette validator on white and all dark
+  surfaces: no failure; light 2-5 have less than 3:1 contrast to white, so the table view / value labels stay.
+- Plot rows hold the values by position: recharts reads keys as paths, "sum(a.b)" would be empty.
+- Reports: `ReportChartView` maps a report result to the charts, `getReportSeries` finds the value columns over all
+  rows. Eight old chart files (Apex and recharts 2) deleted; `ReportDonutChart`, `getReportColor` are shells.
+- `styled-components` was only imported by a leftover line in two `_deprecated/guifad` files (line removed).
+- Docs: section "Charts" (overview, StatTile, BarChart, LineChart, AreaChart, PieChart), tokens page; showcase page
+  "Charts".
+
+### 6.2 Remaining groups: G8b - G8c - G9 icons
 ### 6.3 New components for administrative software (user selects/prioritizes; spec first)
 
 ## Step 5 - CommonComponents review (2026-12-19, done - waiting for review)

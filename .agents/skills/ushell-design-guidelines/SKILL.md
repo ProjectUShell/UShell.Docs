@@ -68,6 +68,7 @@ Colors (follow look, primary color and dark mode by themselves - **no `dark:` pa
 | Lines & text | `border`, `border-strong`, `input`, `input-border`, `fg`, `fg-muted`, `fg-subtle` |
 | Primary | `primary`, `primary-hover`, `primary-active`, `primary-fg` (text on primary), `primary-subtle` (tinted background, selected rows), `primary-subtle-hover`, `primary-text` (links, primary-colored text), `focus` |
 | Status | `success`, `warning`, `danger`, `info` and their `*-subtle` backgrounds (badges: `bg-success-subtle text-success`) |
+| Chart series | `chart-1` ... `chart-8`: only for data series, used in this order, never repeated (a 9th series is grey, small pie slices become "Other"); in SVG `var(--us-chart-1)` |
 | Overlay | `overlay` (modal backdrop) |
 
 Sizes and shapes: `h-control` (control height), `px-control-x`, `text-control`, `rounded-control`,
@@ -91,6 +92,10 @@ Example (button, field, badge):
 - Do: choose the feedback by urgency - `showToast` for results of an action (offer Undo instead of asking),
   `Alert` for a problem of a page/form that stays, `Dialog`/`confirmDialog` only when the user must decide;
   confirm buttons are verbs ("Delete"), never "Yes"/"No".
+- Do: choose the chart by the question - one number `StatTile`, categories `BarChart`, time `LineChart`, few parts
+  of a whole `PieChart`, exact values `DataTable`; one unit per chart, title and description name measure, unit, period.
+- Don't: two value axes in one chart, status colors for ordinary series, chart text in the series color. New chart
+  colors must be validated (color blind distance of neighbours, contrast) on the light and dark surfaces of all looks.
 - Do: semantic tokens; `text-fg-muted` for secondary text; status colors only for status.
 - Don't: Tailwind palette colors for UI chrome (`bg-gray-100`, `text-blue-600`), hex values,
   `dark:` pairs for things the tokens already cover, own shadows/radii.
