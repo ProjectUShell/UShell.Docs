@@ -63,6 +63,7 @@ UniversalBFF = `KornSW/UniversalBFF`, consumed only via NuGet. Never change it; 
 | B-07 | Module providers are called frontend-first; a backend provider that migrates its DB runs after its module description was registered (ordering not documented) | demo |
 | B-08 | `UniversalBFF.AspHost` 1.1.1 pulls vulnerable packages (`Microsoft.AspNetCore.Authentication.Negotiate` 10.0.8, `Microsoft.OpenApi` 2.4.1, `System.Security.Cryptography.Pkcs` 9.x); the demo overrides them directly |
 | B-09 | `RegisterUjmwServiceEndpoint` registers the service as DI singleton **per contract type**: two modules with the same contract (e.g. FUSE `ISchemaProvider`) share one instance -> every `/{module}/api/v1/store/GetSchemaRoot` answers with the schema registered last (also the User Management!). Needs a keyed registration per route. Demo workaround: module-specific schema contracts |
+| B-10 | Proposal: a file store module for all products on top of `IAfsRepository` (AbstractFileSystem), with permissions per record; today every module registers its own endpoint | step 6.3-5 |
 
 ## Step 6 - CommonComponents: improve, customizing, new components (2026-12-19, in progress)
 
@@ -585,12 +586,35 @@ FUSE-fx binding where it makes sense, docs, showcase, tests, review.
 |---|---|---|---|
 | 1 | 4 | Business inputs: amount with currency, percent, IBAN, tax id, period, month/year, time/duration | done (2026-12-21) |
 | 2 | 3 | Wizard: steps with validation, saved intermediate state, summary | done (2026-12-21) |
-| 3 | 5 | File upload and document list with preview (PDF, images) | open |
+| 3 | 5 | File upload and document list with preview (PDF, images) | done (2026-12-21) |
 | 4 | 9 | Import assistant for CSV/Excel: map columns, show errors, take over (uses the wizard) | open |
 | 5 | 10 | Calendar and timeline | open |
 | 6 | 6 | History and comparison of changes: who, when, old -> new | open |
 
 All others are in `BACKLOG.md`.
+
+#### 6.3-5 Files and documents - reviewed and committed 2026-12-21
+
+- `src/files`: `FileInput` (form value, no upload), `FileUpload` / `useFileUpload` / `FileDropZone`, `DocumentList`,
+  `FilePreview`, `DataSourceDocuments` (documents of a record), `AfsDocuments` (a folder without database).
+- Contents go through the interface `FileStore` (upload, download, delete): `createAfsFileStore` (`IAfsRepository` over
+  UJMW), `createHttpFileStore`, `createMemoryFileStore` (tests, docs).
+- AbstractFileSystem (github.com/KornSW/AbstractFileSystem, 2.5.0) is applicable: `IAfsRepository` is transportable over
+  UJMW as it is. CC contains only an own TypeScript client. The packages are GPL-3.0-only, CC is MIT: only the server
+  side references them.
+- Deviation from the approved spec: the contents are in a folder, only the records are in LocalDB. The repository for
+  databases (`AfsDbRepository`) is commented out in AbstractFileSystem.
+- Demo: module `depot`, entity `PersonDocument`, endpoint `depot/api/v1/files` (`DocumentFiles.cs`: allowed types, 25 MB,
+  no overwriting). Showcase page "Files & Documents".
+- Checked against the real server: upload in several blocks, umlauts, preview of a PDF, text and picture, rename,
+  properties, delete, refused type and size (no rest of the file stays).
+- Fixed on the way: `LocalStoreDataSource` ignored delete calls with a list of keys; times of the database arrived
+  without UTC mark in the demo.
+- Open: guifad shows the relation "Documents" as a normal table (no upload there). The endpoint has no permission per
+  record: who may call it can read every file whose key is known or listed.
+- Hints for the author of AbstractFileSystem: an upload that is never completed stays locked until the restart;
+  `AfsLocalRepository.GetCapabilities` does not report `CanUpdateAttributes` although it works; `GetOriginIdentity`
+  tells the path on the server.
 
 #### 6.3-3 Wizard - reviewed and committed 2026-12-21
 

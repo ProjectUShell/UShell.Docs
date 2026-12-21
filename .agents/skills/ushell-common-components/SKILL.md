@@ -49,9 +49,10 @@ column states that separately. A ❌ there is design debt DD-04, not a missing c
 | Dashboard, card board | `src/boards`, `binding/DataSourceKanban` | ✅ `Dashboard` (arranged by the user), `KanbanBoard`, `DataSourceKanban` | ✅ |
 | Icons | `src/icons` | ✅ `Icon`, `registerIcons`, 150 icons by name | ✅ |
 | Business inputs | `src/controls`, `binding/valueFormats` | ✅ amount, percent, IBAN, tax ID, period, month, time, duration; `valueFormat` in the layout | ✅ |
+| Files and documents | `src/files` | ✅ `FileInput`, `FileUpload`, `DocumentList`, `FilePreview`, `DataSourceDocuments`, `AfsDocuments`; stores for `IAfsRepository`, HTTP, memory | ✅ |
 | Schema editor | `components/schema-editor` | ✅ | ❌ |
 | Charts | generic chart widget | ❓ | ❌ |
-| PDF viewing | generic viewer | ❌ | - |
+| PDF viewing | `src/files` | ✅ `FilePreview` (viewer of the browser) | ✅ |
 | Log viewer | generic viewer | ❌ | - |
 | Dialog, notification, loading/error screens | primitives | ✅ `Dialog`, `Notification`, `LoadingScreen`, `ErrorScreen` | ❌ |
 | Stand-alone widget harness | `LocalWidgetHost` | ✅ | ❌ **blocks the documented module workflow** |
@@ -264,6 +265,14 @@ Decided 2026-11-06:
   `fields`, also with own `render`: server errors, "Skip" and the summary need them. Save once at the end. Progress goes
   to the unit of work with `onProgressChange` / `initialProgress` (null = finished, store that too). The shell keeps the
   unit of work unencrypted in the local storage of the browser: no personal or bank data on shared computers.
+- Files: `FileInput` when they belong to a record that is not saved yet, `DataSourceDocuments` for the documents of a
+  record (entity with file name, size, key; `saveDocuments` after creating the record), `AfsDocuments` for a plain folder.
+  Contents never go into an entity field: they go through a `FileStore`. Standard on the server is `IAfsRepository`
+  (AbstractFileSystem) registered as UJMW endpoint, on the client `createAfsFileStore(service, { directory })`.
+  Create the store with `useMemo`.
+- The checks of the browser (type, size) are only comfort. The server must check type, size and overwriting itself
+  (example: `DocumentFiles.cs` in the DemoApp), and `IAfsRepository` knows no permission per file.
+- Never show contents with the type the server names (html would run in the application): use `FilePreview`.
 - Fields that depend on other values: `fieldApplies` of the form, not own hiding (hidden required fields would block).
 - A control that checks its value itself reports it with `useFieldReport`; the `FormField` shows it.
 - Icons: `<Icon name='pencil' />`, never an own svg or a new file in `_Icons`; alone and with a meaning only with
