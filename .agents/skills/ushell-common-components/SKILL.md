@@ -49,7 +49,7 @@ column states that separately. A ❌ there is design debt DD-04, not a missing c
 | Dashboard, card board | `src/boards`, `binding/DataSourceKanban` | ✅ `Dashboard` (arranged by the user), `KanbanBoard`, `DataSourceKanban` | ✅ |
 | Icons | `src/icons` | ✅ `Icon`, `registerIcons`, 150 icons by name | ✅ |
 | Business inputs | `src/controls`, `binding/valueFormats` | ✅ amount, percent, IBAN, tax ID, period, month, time, duration; `valueFormat` in the layout | ✅ |
-| Files and documents | `src/files` | ✅ `FileInput`, `FileUpload`, `DocumentList`, `FilePreview`, `DataSourceDocuments`, `AfsDocuments`; stores for `IAfsRepository`, HTTP, memory | ✅ |
+| Files and documents | `src/files` | ✅ `FileInput`, `FileUpload`, `DocumentList`, `FilePreview`, `DataSourceDocuments`, `AfsDocuments`, `AfsExplorer`; stores for `IAfsRepository`, HTTP, memory | ✅ |
 | Schema editor | `components/schema-editor` | ✅ | ❌ |
 | Charts | generic chart widget | ❓ | ❌ |
 | PDF viewing | `src/files` | ✅ `FilePreview` (viewer of the browser) | ✅ |
@@ -266,7 +266,9 @@ Decided 2026-11-06:
   to the unit of work with `onProgressChange` / `initialProgress` (null = finished, store that too). The shell keeps the
   unit of work unencrypted in the local storage of the browser: no personal or bank data on shared computers.
 - Files: `FileInput` when they belong to a record that is not saved yet, `DataSourceDocuments` for the documents of a
-  record (entity with file name, size, key; `saveDocuments` after creating the record), `AfsDocuments` for a plain folder.
+  record (entity with file name, size, key; `saveDocuments` after creating the record), `AfsDocuments` for a plain folder,
+  `AfsExplorer` for folders with subfolders (tree, moving). `directory` only limits the view, the server must protect the rest;
+  never let the explorer show folders with files of records (moving breaks their keys).
   Contents never go into an entity field: they go through a `FileStore`. Standard on the server is `IAfsRepository`
   (AbstractFileSystem) registered as UJMW endpoint, on the client `createAfsFileStore(service, { directory })`.
   Create the store with `useMemo`.

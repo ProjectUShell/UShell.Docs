@@ -616,6 +616,18 @@ All others are in `BACKLOG.md`.
   `AfsLocalRepository.GetCapabilities` does not report `CanUpdateAttributes` although it works; `GetOriginIdentity`
   tells the path on the server.
 
+#### 6.3-5b File explorer - reviewed and committed 2026-12-21
+
+- Wish of the user after 6.3-5: `AfsExplorer` (`src/files`): folder tree (loaded when opened), files of the open folder
+  (`AfsDocuments`), new folder, delete empty folders, move files by drag and drop or "Move to…".
+- Folders are the value range of the attribute `Directory`; moving = `updateAttributes` with another `Directory`.
+- Not included: renaming and moving folders (not part of the interface), several sources in one tree (server:
+  `AfsAggregationPipe`), selecting several files. The AFS-Explorer of AbstractFileSystem is an own application (GPL).
+- `useFileUpload` has a `context`: uploads go on when the folder changes and stay in the folder they were started in.
+- Demo: the endpoint does not list, move or rename the files of records (folder "Person") any more. Reading and deleting
+  still work with the key (it contains a random GUID); there is still no permission per record.
+- Checked against the real server; the drag with a mouse only with simulated events (the test tool misses the target).
+
 #### 6.3-3 Wizard - reviewed and committed 2026-12-21
 
 - `src/wizard`: `useWizard` (logic), `Wizard` (view), `WizardSummary`, `DataSourceWizard` on top of `useDataSourceForm`;
