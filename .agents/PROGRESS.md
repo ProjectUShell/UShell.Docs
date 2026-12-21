@@ -64,6 +64,7 @@ UniversalBFF = `KornSW/UniversalBFF`, consumed only via NuGet. Never change it; 
 | B-08 | `UniversalBFF.AspHost` 1.1.1 pulls vulnerable packages (`Microsoft.AspNetCore.Authentication.Negotiate` 10.0.8, `Microsoft.OpenApi` 2.4.1, `System.Security.Cryptography.Pkcs` 9.x); the demo overrides them directly |
 | B-09 | `RegisterUjmwServiceEndpoint` registers the service as DI singleton **per contract type**: two modules with the same contract (e.g. FUSE `ISchemaProvider`) share one instance -> every `/{module}/api/v1/store/GetSchemaRoot` answers with the schema registered last (also the User Management!). Needs a keyed registration per route. Demo workaround: module-specific schema contracts |
 | B-10 | Proposal: a file store module for all products on top of `IAfsRepository` (AbstractFileSystem), with permissions per record; today every module registers its own endpoint | step 6.3-5 |
+| B-11 | `ciDescriptionUrl` of a portfolio never reaches the browser: `FileBasedProductDefinitionProvider` copies only title, logos, modules and landing workspace, `ProductDefinition` has no field for it. Also lost: `LegalContactMdUrl`, `UserAgreementMdUrl`, `UserAgreementVersion`, `ApplicationScope` of the file | Z2 check, running host answers `null` |
 
 ## Step 6 - CommonComponents: improve, customizing, new components (2026-12-19, in progress)
 
@@ -712,7 +713,7 @@ Order: Z1 -> Z2 -> Z3, because the designer can only offer modules and templates
 | Step | Topic | Status |
 |---|---|---|
 | Z1.1 | Base: widget registry, parameter descriptions, events -> commands; modules table, form, guifad; "double click opens a tab" | done, waiting for review (2026-12-21) |
-| Z1.2 | Further standard modules: list with detail; kanban, calendar, timeline; chart, reports, dashboard; wizard, import; documents, file explorer; markdown, external page, start page with tiles | done (d waiting for review) |
+| Z1.2 | Further standard modules: list with detail; kanban, calendar, timeline; chart, reports, dashboard; wizard, import; documents, file explorer; markdown, external page, start page with tiles | done |
 | Z2 | Page templates (classic, menu bar, areas, icon bar, two columns, focus), options breadcrumb / menu search / page navigation / footer, two or three new looks | open |
 | Z3.1 | `ushell-designer` (React project next to `ushell-ts`): CRUD interface for descriptions, local JSON file service, frame | open |
 | Z3.2 | Portfolio editor with preview | open |
@@ -789,6 +790,31 @@ Decisions of the user:
 - Tiles cannot know whether the user may start their command, the host does not tell (open, for Z2 or Z3).
 - Demo: "Start" (`landingWorkspaceName`), "Help", "API of the server" in the depot module, `module.json` only.
 - Z1 is complete with this. Next: Z2 page templates (first check that UniversalBFF passes `ciDescriptionUrl` on).
+
+### Z2 (2026-12-21): page templates - approved
+
+- Check: UniversalBFF drops `ciDescriptionUrl` (B-11). Proposal: middleware in the demo host adds it, UniversalBFF unchanged.
+- Six templates over the same menu (`ShellMenu`), the first level of `menuFolder` = area: `classic` (menu left), `menu-bar`
+  (menus on top), `areas` (areas as tabs on top, menu of the area left), `icon-bar` (narrow icons left, menu flies out),
+  `two-columns` (areas as icons left, their entries next to it), `focus` (only top bar, menu as overlay).
+- Options for each: `breadcrumb`, `menuSearch`, `pageNavigation` (entries of the same folder as tabs above the page), `footer`.
+  Narrow screens: always the menu as drawer.
+- CI description: `template`, `templateOptions`, `allowTemplateChange` (default false). Without `template` everything stays as
+  today, users can choose vertical or horizontal.
+- `ShellLayout` stays the entrance; new `AppFrame` can be used without shell. A look still only changes token values.
+- New looks: `modern` (dark navigation, large radii), `elegant` (warm, much space, serif headings), `vivid` (colored top bar).
+- Steps: Z2.1 frame, classic, menu bar, areas, options; Z2.2 icon bar, two columns, focus, narrow screens; Z2.3 looks,
+  choice in the settings, docs gallery with all templates and looks, demo.
+
+### Z2.1 (2026-12-21): frame, classic, menu bar, areas, options - waiting for review
+
+- CC `src/frame`: `AppFrame`, `menuModel.ts` (path, pages, neighbours, filter), `MenuSearch`, `pageTemplates.ts`. It works on
+  `NavMenuItem`; `TemplateShellLayout` translates the `ShellMenu`. The former layouts stay for CI descriptions without `template`.
+- An area opens with the page shown there last (until the reload). The drawer for narrow screens is already part of the frame,
+  it depends on the width of the frame, not of the window.
+- `TopBarActions` separated from `TopBar`, used by both. `NavMenu` got `overflow`.
+- Demo: `default.ci.json` with `areas`; `PortfolioCiDescription.cs` (B-11).
+- `allowTemplateChange` comes with the choice in the settings (Z2.3).
 
 ## Step 5 - CommonComponents review (2026-12-19, done - waiting for review)
 

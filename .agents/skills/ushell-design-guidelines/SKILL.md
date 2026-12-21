@@ -19,6 +19,18 @@ Status: CommonComponents 2.0.0 (`modernization`, step 6.1, 2026-12-20).
 
 ## 2. What can be customized
 
+**Structure and look are independent.** The structure is a page template of the CI description, the look only changes token values.
+
+| `template` | Structure | For |
+|---|---|---|
+| `classic` | whole menu on the left | most applications |
+| `menu-bar` | menus at the top, page in full width | few entries, wide tables |
+| `areas` | first level of `menuFolder` as tabs at the top, on the left only the menu of the area | many modules |
+
+`templateOptions`: `breadcrumb`, `pageNavigation` (pages of the same folder above the content; not next to a menu that shows them already), `menuSearch` (default true), `footer` (Markdown). Below 768 px the menu is a drawer. Without `template` the shell keeps its former layout and users choose vertical or horizontal. Modules do not need to know the template: they fill the space they get and never build an own page frame. Applications without shell use `AppFrame` of CommonComponents.
+
+UniversalBFF (1.1.1) does not pass `ciDescriptionUrl` of the portfolio file on; `PortfolioCiDescription.cs` of the demo host shows the workaround.
+
 | Setting | Values | Mechanism |
 |---|---|---|
 | Look | `business` (default, Fluent-like), `dense` (Carbon-like: compact, square, underlined fields), `minimal` (Linear-like: hairlines), `soft` (shadcn-like: rounded, soft shadows) | attribute `data-ushell-look` |
@@ -39,6 +51,8 @@ nested scopes inherit what they do not set themselves.
    a warning.
    ```json
    {
+     "template": "areas",
+     "templateOptions": { "breadcrumb": true, "footer": "© Example" },
      "look": "dense",
      "primaryColor": "#107c41",
      "density": "compact",
