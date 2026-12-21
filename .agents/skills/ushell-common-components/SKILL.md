@@ -262,7 +262,9 @@ Decided 2026-11-06:
 - Positioning (tooltips, menus, lists) uses `@floating-ui/react`; overlays render in a portal.
 - Developer documentation: `npm run demo` (http://localhost:3010), source `src/demo/docs/`. A new or reworked
   component gets a page there: description, examples as `// #region Name` blocks (shown as source), props table,
-  guidelines, keyboard table. Show every variant, size, state and option with its own example - not one sample. Static build: `npm run demo:build` -> `dist-demo/`.
+  guidelines, keyboard table. Show every variant, size, state and option with its own example - not one sample. Register the page in
+  `docsEntries.tsx` with a `section` of `docsAreas.ts`; write `lead`, `title` and `description` as plain string
+  literals: overview and search (Ctrl+K) are read from them. Static build: `npm run demo:build` -> `dist-demo/`.
 
 - Long pages (documentation, settings, long forms): `TableOfContents` with `useTableOfContents`; give target
   headings stable ids, mark embedded areas with own headings `data-toc-ignore`.

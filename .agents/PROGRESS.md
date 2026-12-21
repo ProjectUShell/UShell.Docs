@@ -523,7 +523,7 @@ The value of CC lies in binding data sources (FUSE-fx) easily. G5 in three parts
 - Docs: section "Charts" (overview, StatTile, BarChart, LineChart, AreaChart, PieChart), tokens page; showcase page
   "Charts".
 
-### 6.2 G8b (reports) - 2026-12-21, waiting for review (not committed)
+### 6.2 G8b (reports) - committed 2026-12-21 (CC `77e94a2`, DemoApp `6886f2a`, Docs `675ae81`)
 
 - `components/report/reportEvaluation.ts` groups and aggregates records; rows have the format of the FUSE-fx report
   service plus period keys (`month(BookingDate)`), gaps between periods are filled with 0.
@@ -532,6 +532,19 @@ The value of CC lies in binding data sources (FUSE-fx) easily. G5 in three parts
   All points of the G8b to-do list above are done. Old stored values that cannot be parsed stay untouched.
 - `multiAxis` and `stacked` of a report are documented as without effect.
 - Docs: `DataSourceChart`, `ReportManager` (section "Charts and reports"); showcase page "Reports".
+
+### 6.2 Navigation of the docs site - 2026-12-21, waiting for review (not committed)
+
+- 83 pages were one list. Now `docsAreas.ts` (areas and their groups), `docsEntries.tsx` (pages), `docsIndex.ts`
+  (search index, read from the source of the pages), `DocsSearch.tsx` (Ctrl+K).
+- `docsIndex.test.ts` fails when a page has no area or no summary. All search targets were checked in the browser.
+- Found on the way: `GuifadFuse` rendered an Error object when the backend was not reachable (fixed, with test).
+- Found on the way: the own JavaScript minifier of webpack 5.114 (default, no longer terser) breaks our production
+  bundles: empty page, no error, in the shell and in the static docs. Both use terser now
+  (`minimizer-webpack-plugin`, comes with webpack). A successful build is not enough: open the production bundle
+  (`npx webpack serve --mode production --env localLibs --port 3015`). The DemoApp modules still use the default;
+  their bundles run in the shell, which provides react.
+- G8c: put `KanbanBoard` and `Dashboard` into the area "Charts" (new group "Boards"), out of "Legacy".
 
 ### 6.2 Remaining groups: G8c - G9 icons
 ### 6.3 New components for administrative software (user selects/prioritizes; spec first)
