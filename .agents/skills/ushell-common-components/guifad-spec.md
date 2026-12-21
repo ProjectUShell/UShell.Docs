@@ -102,3 +102,6 @@ add, delete, move up, move down.
 - Referrer nodes open a new use case via `enterRecord` of the host; without host they dive.
 - Lookups: combobox up to 50 entries, `[...]` search dialog above (threshold overridable in the layout).
 - Order of work: G7a anatomy + navigation, G7b search list + details, G7c relations.
+- Implementation (G7c): embedding is switched per relation with entity layout `embeddedRelations`; the schema cannot
+  tell 1:1 from 1:0..1, so embedded sub entities always get the checkbox; the variable-type "(None)" combobox is
+  not implemented yet (needs typed sub types).

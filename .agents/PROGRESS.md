@@ -449,7 +449,7 @@ The value of CC lies in binding data sources (FUSE-fx) easily. G5 in three parts
   the packed 2.0.0. Browser: docs page (dive, stack, ascend, parts), shell depot Person -> Addresses (dive,
   stack, ascend); no console errors.
 
-### 6.2 G7b (guifad search list and details) - uncommitted
+### 6.2 G7b (guifad search list and details) - committed (CC 378e65c, Docs a3b6b93)
 
 - `DataTable`: `selectionStyle='row'` (no checkbox column; click / Ctrl / Shift like a file explorer, ↑ ↓ select
   the next row, Shift extends) and `activeStyle='strong'` (current row inverted, selected rows subtle).
@@ -468,6 +468,31 @@ The value of CC lies in binding data sources (FUSE-fx) easily. G5 in three parts
   2.0.0. Browser: docs (selection, multi-selection, arrows, Escape with a real key press, 1:1, typed insert),
   shell depot (row selection, Shift range -> no current, details, Escape), BFF users table; no console errors.
 - Next: G7c (1:1 embedded / 1:0..1 checkbox, lookups with [...] search dialog, referrer nodes).
+
+### 6.2 G7c (guifad relations) - uncommitted
+
+- Entity layout (optional, JSON-compatible): `embeddedRelations` (navigation or entity names of 1:1 / 1:0..1
+  sub entities embedded in the details; leaf entities only, a sub entity with own sub entities stays a 🗎 node)
+  and `lookupDialogThreshold` (default 50).
+- Embedded: `GuifadEmbeddedSubEntity` - a group with a checkbox in its label (checked = exists); checking creates
+  a new child with the parent key (saved with Create), unchecking deletes after a confirmation (a new unsaved one is
+  just discarded). Unsaved embedded changes block diving / breadcrumbs like the main form; leaving asks.
+- Lookups: `LookupField` (combobox; above the threshold a [...] button with a search list dialog; open link when the
+  entity can be administrated) used by `SchemaFieldControl`, so by `DataSourceForm` and the guifad details.
+  `RecordUiProvider` carries `openRecord` / `canOpenRecord` / `lookupDialogThreshold`; guifad provides it,
+  open links only with a host `enterRecord` (the record is loaded and handed to the host).
+- Referrers: `subEntitiesOf` adds the entities referring to a lookup entity (`kind: 'referrer'`, italic and a
+  dashed folder icon, tooltip "Referring records"); the side panel lists them; a row double click opens the record
+  via `enterRecord`, without host it dives; the folder double click dives.
+- Gap: the variable-type combobox "(None)" for 1:0..1 of several types needs typed sub types (inheritance) in the
+  schema - not covered. FUSE-fx schema has no flag for "foreign optional", so 1:1 and 1:0..1 look the same: both
+  are shown with the checkbox (proposal for FUSE-fx if the distinction is needed).
+- Docs: Guifad page sections "Relations" (embedded, referrers, enterRecord with a sales rep lookup of 80 entries)
+  and "Lookups" (few, many, dialogThreshold, open link) + props (entity layout, LookupField, RecordUiProvider);
+  demo DB `docs-guifad-2` with SalesRep (80) as lookup of Order.
+- Checks: tests 310 (7 new), typecheck, build, docs build green; Todo + Showcase tsc/build against the packed
+  2.0.0. Browser: docs (embedded: create a profile; referrers; [...] dialog choose by double click; open link),
+  shell depot person details, BFF users; no console errors.
 
 ### 6.2 Remaining groups: G5c - G6 forms - G7 guifad - G8 reports/charts/kanban/dashboard - G9 icons
 ### 6.3 New components for administrative software (user selects/prioritizes; spec first)

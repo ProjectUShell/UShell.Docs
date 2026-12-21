@@ -243,6 +243,9 @@ Decided 2026-11-06:
   (`GuifadBreadcrumbs`, `GuifadStructureTree`, `GuifadStack`, `GuifadMiniDetails`, `GuifadSubItemsList`,
   `subEntitiesOf`); the tree only changes the side panel, diving / ascending changes the level and the
   navigation state per level is kept in the unit of work. Old navigation parts: `_deprecated/guifad`.
+  Relations: entity layout `embeddedRelations` embeds 1:1 leaf sub entities in the details (checkbox = exists),
+  lookup entities get referrer folders (`kind: 'referrer'`); lookups in forms are `LookupField` ([...] search
+  dialog above `lookupDialogThreshold`, default 50; open link via `RecordUiProvider` `openRecord`).
   guifad lists (`EntityTable`) select by row (click current, Ctrl / Shift multi, no checkboxes; `DataTable`
   `selectionStyle='row'` + `activeStyle='strong'`), show the GuiFAD dummy rows, and `maxRecords={1}` for 1:1.
 - Workspaces: `PageHeader` on top, `SplitPane` for master/detail, `MultiPanelLayout` for guifad-like side panels.
