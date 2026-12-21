@@ -637,6 +637,8 @@ All others are in `BACKLOG.md`.
 - `IAfsRepository` has neither copy nor folder rename: folders are moved file by file, copies go through the browser
   (scan first, then files, then remove the emptied folders; skipped files keep their folder). Wish for the
   AbstractFileSystem: own methods for copying and for renaming/moving folders.
+- All change requests for the AbstractFileSystem (14 points, most checked against 2.5.0):
+  `external-issues/AbstractFileSystem_change-requests.md`.
 - Replacing never deletes first: the old file gets a temporary name, is deleted after the new one is stored, otherwise renamed back.
 - Dialogs and menus are rendered outside of the region element: React events bubble through portals, F2/Del/Ctrl+V of
   a dialog would reach the explorer.
