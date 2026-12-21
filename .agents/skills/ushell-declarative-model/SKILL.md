@@ -46,7 +46,7 @@ A use case description has a key, title (placeholders may resolve from the UoW),
 
 `WidgetClass` addresses:
 - a **standard module** of CommonComponents by name: `table`, `form`, `list-detail`, `guifad`,
-  `kanban`, `calendar`, `timeline` (all parameters, events and
+  `kanban`, `calendar`, `timeline`, `chart`, `figure`, `dashboard`, `reports` (all parameters, events and
   values for commands: [standard-modules.md](standard-modules.md)). Prefer them over own widgets,
 - a widget of the shell by name (`scopeSelection`, `login`, `debug`, `portfolioChooser`, `guifadFuse`),
 - a federated remote widget (JSON `{scope, module, url}`, see `UsecaseDescription.SetRemoteWidget`),
@@ -99,8 +99,12 @@ UoW, the command starts the next use case and maps the values:
   `"details": [{ "title": "Data", "widgetClass": "form" }, { "title": "Orders", "widgetClass": "table", "keyField": "CustomerId", "unitOfWorkDefaults": { "entityName": "Order" } }]`.
   Layout and `readOnly` are inherited by the details.
 - Which one: `table` for searching in many records, `list-detail` for working through records one after the other, a tab per record (`recordOpened`) for comparing or longer work, `guifad` for a whole graph of entities.
+- Figures: `dashboard` with `cards`, each card is a standard module (`{ id, title, widgetClass, unitOfWorkDefaults, width, height }`; 12 columns, `figure` 3 x 2 and others 6 x 4 by default). Start with 3-4 `figure` cards, then one or two `chart` cards, then a short `table` (`pageSize` 5, `showSearch: false`, `readOnly: true`). `layoutDescription` of the dashboard goes to all cards; `fixedValues` go to the cards whose entity has the field. Keep the `id` of a card stable, the arrangement of the user refers to it.
+- `chart`: `groupBy` a field or a period (`month(BookingDate)`), `value` `count(1)` / `sum(Amount)`. A chart needs several groups: with one value per group for all records take a `figure`. `figure` with `dateField` shows the last complete period and compares it with the one before.
+- The records behind a value: `"events": { "recordsOpened": "crm.show-orders" }`; the command maps `commandArgs://filter` to `filter` of a `table` (and `commandArgs://label` to a placeholder of the title). Without a command a dialog shows them.
+- `chart`, `figure` and `reports` load the records and evaluate them in the browser (`maxRecords`, default 10,000; only counting without `dateField` is done by the server). For large tables narrow them with `filter` or use a report service of the backend in an own widget.
 - A layout can be passed on as well (`unitOfWork://layoutDescription` for `layoutDescription`) instead of writing it twice.
-- Working example: `UShell.DemoApp/dotnet/src/DemoApp.DepotManagement/module.json`, workspace `depot.CustomerDesk`.
+- Working example: `UShell.DemoApp/dotnet/src/DemoApp.DepotManagement/module.json`, workspaces `depot.CustomerDesk` and `depot.Dashboard`.
 
 ## 4. Appearance of use cases (modal)
 

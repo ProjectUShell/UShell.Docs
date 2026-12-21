@@ -259,3 +259,135 @@ Records as bars in rows, for example absences per employee. Bars can be moved, m
 | `recordOpened` | Click or Enter on an entry. Without a command the dialog opens. | `entityName`, `key`, `label`, `record` |
 | `newRecord` | A free time was clicked or marked. values also has the start and the end. | `entityName`, `values` |
 | `changed` | An entry was moved or its length was changed, and saved. | `entityName` |
+
+## `chart` - Chart
+
+Records of one entity counted or summed up as bars, lines, areas, pie or donut, for example the turnover per month. A click shows the records behind a value.
+
+| Parameter | Type | Default | Meaning |
+|---|---|---|---|
+| `entityName` | entity | **required** | Name of the entity whose records are evaluated. Also: `rootEntityName`. |
+| `fixedValues` | values |  | Only records with these values are evaluated, for example those of the selected customer. (per start) |
+| `filter` | filter |  | Only these records are evaluated. |
+| `storeName` | text |  | Key of the data store, only needed when several stores have an entity of this name. |
+| `maxRecords` | number | `10000` | The records are evaluated in the browser. More are not loaded, a note tells when the result is incomplete. |
+| `title` | text |  | Heading above the content. Not needed when the tab already says it. |
+| `layoutDescription` | layout |  | Labels of the fields, texts of static values, columns of the table with records. |
+| `groupBy` | field, `month(Field)` or list | **required** | Field of the categories, or a period of a date: year(OrderDate), quarter, month, day. Also a list. |
+| `value` | `count(1)`, `sum(Field)` or list | `"count(1)"` | count(1) counts the records; sum(Field), avg(Field), min(Field), max(Field). Also a list. |
+| `splitBy` | field, `month(Field)` or list |  | One color per value of this field. |
+| `sortBy` | text |  | Field or value, with ^ in front descending, for example ^sum(Amount). Default: the order of the groups. |
+| `limit` | number |  | Default: 20, all for periods and pies. |
+| `type` | "bar", "line", "area", "pie", "donut" | `"bar"` | Lines and areas for periods, pie and donut for few parts of a whole. |
+| `orientation` | "vertical", "horizontal" | `"vertical"` | Only for bars. |
+| `sideBySide` | boolean | `false` | Bars: the colors stand next to each other instead of on top of each other. |
+| `format` | object |  | Default: a number. |
+| `format.type` | "number", "currency", "percent", "duration" |  | How the value is written. |
+| `format.currency` | text |  | Default EUR. |
+| `format.formatOptions` | values |  | Options of Intl.NumberFormat, for example { "maximumFractionDigits": 0 }. |
+| `description` | text |  | Smaller text above the chart, for example the unit. |
+| `legend` | boolean | `true` | Names of the colors when there are several. |
+| `categoryAxis` | boolean | `true` | Names below or beside the chart. |
+| `valueAxis` | boolean | `true` | Not needed when the bars show their values. |
+| `valueLabels` | boolean | `false` | Only for bars. |
+| `curve` | "linear", "smooth", "step" | `"linear"` | Only for lines and areas. |
+| `dots` | boolean | `false` | Lines and areas: a dot at every value. |
+| `maxSlices` | number |  | Pie and donut: the smallest ones become "Other". |
+| `referenceLines` | list of objects |  | Lines for a target, a limit or an average, not for pie and donut. |
+| `referenceLines[].value` | number | **required** | Where the line is. |
+| `referenceLines[].label` | text | **required** | Name of the line. |
+| `tableToggle` | boolean | `true` | A button shows the values as table. Keep it: it is the accessible form. |
+| `showRecords` | boolean | `true` | A click shows the records in a dialog when there is no command for "Records opened". |
+
+| Event | When | `commandArgs://` |
+|---|---|---|
+| `recordsOpened` | Click on a value. Pass commandArgs://filter to the filter of a table to show the records behind it. | `entityName`, `filter`, `label`, `value` |
+
+## `figure` - Key figure
+
+One number: how many records or their sum, with the change against the period before and a trend. Made for the cards of a dashboard.
+
+Also: `kpi`.
+
+| Parameter | Type | Default | Meaning |
+|---|---|---|---|
+| `entityName` | entity | **required** | Name of the entity whose records are evaluated. Also: `rootEntityName`. |
+| `fixedValues` | values |  | Only records with these values are evaluated, for example those of the selected customer. (per start) |
+| `filter` | filter |  | Only these records are evaluated. |
+| `storeName` | text |  | Key of the data store, only needed when several stores have an entity of this name. |
+| `maxRecords` | number | `10000` | The records are evaluated in the browser. More are not loaded, a note tells when the result is incomplete. |
+| `title` | text |  | Heading above the content. Not needed when the tab already says it. |
+| `layoutDescription` | layout |  | Labels of the fields, texts of static values, columns of the table with records. |
+| `value` | `count(1)`, `sum(Field)` or list | `"count(1)"` | count(1) counts the records; sum(Field), avg(Field), min(Field), max(Field). Only one. |
+| `dateField` | field |  | With it the value belongs to one period and is compared with the one before. Without it all records count. |
+| `period` | "day", "month", "quarter", "year" | `"month"` | Needs the field with the date. |
+| `shownPeriod` | "last", "current" | `"last"` | The current period is not complete, so it is not compared. |
+| `trendPeriods` | number | `12` | Length of the small line; 0: no line. |
+| `goodDirection` | "up", "down", "neutral" | `"up"` | Color of the change. |
+| `format` | object |  | Default: a number. |
+| `format.type` | "number", "currency", "percent", "duration" |  | How the value is written. |
+| `format.currency` | text |  | Default EUR. |
+| `format.formatOptions` | values |  | Options of Intl.NumberFormat, for example { "maximumFractionDigits": 0 }. |
+| `compact` | boolean | `true` | 1.3M instead of 1,284,000; the whole number stands in the tooltip. |
+| `icon` | text |  | Name of an icon, for example users. |
+| `showRecords` | boolean | `true` | A click shows the records in a dialog when there is no command for "Records opened". |
+
+| Event | When | `commandArgs://` |
+|---|---|---|
+| `recordsOpened` | Click on a value. Pass commandArgs://filter to the filter of a table to show the records behind it. | `entityName`, `filter`, `label`, `value` |
+
+## `dashboard` - Dashboard
+
+Several standard modules as cards: key figures, charts, lists. Users arrange the cards themselves, their arrangement is kept.
+
+| Parameter | Type | Default | Meaning |
+|---|---|---|---|
+| `cards` | list of objects | **required** | The cards in their order at the start. |
+| `cards[].id` | text | **required** | Unique and stable: the arrangement of the user refers to it. |
+| `cards[].title` | text | **required** | Also the name of the card when users add it. |
+| `cards[].widgetClass` | module | **required** | figure, chart, table, calendar, ... - every standard module. |
+| `cards[].unitOfWorkDefaults` | moduleParameters |  | Parameters of the module. |
+| `cards[].width` | number |  | Columns of 12. Default 3 for a key figure, otherwise 6. |
+| `cards[].height` | number |  | Rows. Default 2 for a key figure, otherwise 4. |
+| `cards[].minWidth` | number |  | For the user, default 2. |
+| `cards[].minHeight` | number |  | For the user, default 1. |
+| `cards[].description` | text |  | Smaller text below the heading. |
+| `cards[].icon` | text |  | Name of an icon. |
+| `cards[].frame` | boolean |  | Frame and heading around the module. Default: on, off for a key figure. |
+| `cards[].hideable` | boolean | `true` | Off: the user cannot remove the card. |
+| `cards[].defaultHidden` | boolean | `false` | The user adds the card with "Customize". |
+| `fixedValues` | values |  | Goes to all cards whose entity has such a field, for example PersonId in the details of a person. (per start) |
+| `title` | text |  | Heading above the cards. |
+| `description` | text |  | Smaller text below the heading. |
+| `layoutDescription` | layout |  | Layout for all cards that have none of their own. |
+| `rowHeight` | number | `80` | In pixels. |
+| `gap` | number | `16` | In pixels. |
+| `customizable` | boolean | `true` | "Customize": move, resize, remove and add cards; "Reset" goes back. |
+| `refreshButton` | boolean | `true` | Loads the records of all cards again. |
+| `refreshMinutes` | number | `0` | For screens that show the dashboard all day; 0: never. Pauses in the background. |
+
+## `reports` - Reports
+
+Reports over one entity that users build themselves: groups, values, filter, as table or chart. Given reports can stand in the module description.
+
+| Parameter | Type | Default | Meaning |
+|---|---|---|---|
+| `entityName` | entity | **required** | Name of the entity whose records are evaluated. Also: `rootEntityName`. |
+| `fixedValues` | values |  | Only records with these values are evaluated, for example those of the selected customer. (per start) |
+| `filter` | filter |  | Only these records are evaluated. |
+| `storeName` | text |  | Key of the data store, only needed when several stores have an entity of this name. |
+| `maxRecords` | number | `10000` | The records are evaluated in the browser. More are not loaded, a note tells when the result is incomplete. |
+| `title` | text |  | Heading above the content. Not needed when the tab already says it. |
+| `layoutDescription` | layout |  | Labels of the fields, texts of static values, columns of the table with records. |
+| `reports` | list of objects |  | Reports for all users. Users cannot change them, but save a changed one under another name. |
+| `reports[].name` | text | **required** | Unique name of the report. |
+| `reports[].folder` | text | `"Standard"` | Where the report is listed. |
+| `reports[].type` | "Table", "Bar", "Line", "Area", "Pie", "Donut" | `"Bar"` | Table or kind of chart. |
+| `reports[].groupBy` | field, `month(Field)` or list |  | List of fields and periods, for example ["month(OrderDate)"]. |
+| `reports[].stackBy` | field, `month(Field)` or list |  | List of fields, one color per value. |
+| `reports[].reportValues` | `count(1)`, `sum(Field)` or list |  | List of values, for example ["sum(Amount)"]. |
+| `reports[].filter` | filter |  | Only these records. |
+| `reports[].sortedBy` | text |  | Field or value, with ^ in front descending. |
+| `reports[].limit` | number | `20` | Number of groups that are shown. |
+| `report` | text |  | Name of the report that is open first. Default: the list of the reports. (per start) |
+| `storageKey` | text |  | Own reports are kept in the browser of the user, by default together for all use cases of the entity. Another key separates them. |

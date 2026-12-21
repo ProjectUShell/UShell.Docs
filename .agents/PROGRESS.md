@@ -753,6 +753,19 @@ Decisions of the user:
 - Shell: changed `unitOfWorkDefaults` reach stored use cases (needed for the live preview of Z3 as well).
 - Next: Z1.2 b chart, dashboard, reports; c wizard, import, documents, file explorer; d text/markdown, external page, start page with tiles.
 
+### Z1.2 b (2026-12-21): chart, key figure, dashboard, reports
+
+- CC `src/modules`: `chart`, `figure` (alias `kpi`), `dashboard`, `reports`; shared `analysis.tsx` (filter, format, records behind a
+  value). The cards of the dashboard are standard modules (`NestedModule`, `ModuleInCardContext`), the arrangement stands in
+  `viewState.layout` of the use case.
+- New parameter types for the designer: 'object', 'groups', 'aggregates'; fields inside of them are checked against the schema.
+- Reports take a layout now (`layout` of `DataSourceReportService`, `DataSourceChart`, the editors): labels, static values.
+- Found and fixed on the way: a date without time counted as UTC in local filters; a click on a color of a split chart gave the
+  filter of the whole group; "26.076,8 EUR" in key figures; tables ignored a start sorting by a field that is no column.
+- Own reports of users are stored in their browser; storing them on a server needs an `IReportRepository` with backend (open).
+- Demo: "Dashboard" and "Reports" in the depot module, `module.json` only.
+- Next: Z1.2 c wizard, import, documents, file explorer; d text/markdown, external page, start page with tiles.
+
 ## Step 5 - CommonComponents review (2026-12-19, done - waiting for review)
 
 Review of `src` (23k lines) in three parts (guifad, data layer, generic UI). Findings `C-xx`; status

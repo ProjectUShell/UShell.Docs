@@ -19,7 +19,7 @@ Most modules need no bundle.
 
 1. **Model the use-case graph** on paper: workspaces, static browsers, dynamic editors, modal dialogs, commands between them, what each UoW contains, which values flow where (`mapDynamic`), what returns (`ApplyResult`), required ApplicationScope dimensions, RuntimeTags for visibility/availability.
 2. **Declare data and services**: one datastore per backend repository (FUSE endpoint with schema), services for non-CRUD operations, server commands for long-running actions. Reference token sources by UID. No URL ends up in widget code.
-3. **Write `module.json` with standard modules only** (`table`, `form`, `list-detail`, `guifad`, `kanban`, `calendar`, `timeline`, see `ushell-declarative-model/standard-modules.md`; connect them with `events` and commands, `ushell-declarative-model` §3). Run it. Most CRUD, master-detail and selection scenarios should be complete at this point.
+3. **Write `module.json` with standard modules only** (`table`, `form`, `list-detail`, `guifad`, `kanban`, `calendar`, `timeline`, `chart`, `figure`, `dashboard`, `reports`, see `ushell-declarative-model/standard-modules.md`; connect them with `events` and commands, `ushell-declarative-model` §3). Run it. Most CRUD, master-detail and selection scenarios should be complete at this point.
 4. **Identify real gaps.** For each gap decide:
    - generic gap -> CommonComponents or shell backlog item (preferred),
    - genuinely specialized visualization/interaction -> custom widget in a module bundle.
@@ -206,6 +206,7 @@ prop set (e.g. `selectedRecord` instead of `selectedRecords`, no `getId`, `useCl
 | Browse/edit an entity graph from a FUSE datastore | standard module `guifad` in `module.json` (case A) | none |
 | One list, a form for a record, the children of a record | standard module `list-detail`, or `table` and `form` connected by commands (case A) | none |
 | Records by status, by date, by date and person | standard modules `kanban`, `calendar`, `timeline` | none |
+| Key figures, charts, overview page, reports of the users | standard modules `figure`, `chart`, `dashboard`, `reports` | none |
 | Same, but with own toolbar, layout or entry logic | `Guifad` in a module entry component (case B) | thin entry |
 | One entity list with search, query editor, CRUD side panel, navigation | `EntityTable` over a host-resolved `IDataSource` (case C) | thin entry \+ layout |
 | Records that are not plain repository rows (merged, filtered, enriched) | own `IDataSource` wrapping the host datasource, shown in `EntityTable` (case D) | datasource class |
