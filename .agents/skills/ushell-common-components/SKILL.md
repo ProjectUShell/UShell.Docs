@@ -166,7 +166,9 @@ runtime and the designer. Rules for a new module:
 - Events: `fireModuleEvent(widget, name, args, ownEntity)`; keep a useful behavior without a command (dialog, details inside). Never call commands by fixed keys.
 - After writing records `announceRecordsChanged(entity)`; lists use `useRecordsChanged`.
 - No "Cancel" or "Close" when `canCloseUsecase(widget)` is false.
-- Use `moduleProblems` / `ModuleProblems` for mistakes in the description.
+- Start with `useRecordModule` (parameters, data source, mistakes in the description) and take opening, creating and deleting from `useModuleRecords`, so that commands, dialog and rights behave the same everywhere. `useReloadKey` loads again after changes of other modules.
+- Names of fields are parameters of type 'field': they are checked against the schema. Use `fieldOf` when the field belongs to a referenced entity.
+- A module inside another one: `NestedModule`. It keeps its state in `nested.<id>` of the unit of work around it, cannot close the use case and passes all other host calls on. Values set from outside win over the state of the module.
 - Register it in `standardModules.ts`, add a docs page (`ModulePages.tsx`, one example per parameter) and update `ushell-declarative-model/standard-modules.md`.
 - A form that stands alone shows the keys of parent records (`showParentKeys`); a table with `fixedValues` hides the fixed ones.
 

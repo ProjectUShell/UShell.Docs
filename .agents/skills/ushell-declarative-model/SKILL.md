@@ -45,7 +45,8 @@ A use case description has a key, title (placeholders may resolve from the UoW),
 `WidgetClass` and `UnitOfWorkDefaults` (a dynamic parameter object, see section 7).
 
 `WidgetClass` addresses:
-- a **standard module** of CommonComponents by name: `table`, `form`, `guifad` (all parameters, events and
+- a **standard module** of CommonComponents by name: `table`, `form`, `list-detail`, `guifad`,
+  `kanban`, `calendar`, `timeline` (all parameters, events and
   values for commands: [standard-modules.md](standard-modules.md)). Prefer them over own widgets,
 - a widget of the shell by name (`scopeSelection`, `login`, `debug`, `portfolioChooser`, `guifadFuse`),
 - a federated remote widget (JSON `{scope, module, url}`, see `UsecaseDescription.SetRemoteWidget`),
@@ -70,6 +71,7 @@ The productive field for the pattern is `UsecaseDescription.SingletonActionkey`.
 ### Status quo
 - Done (shell `modernization`, step Z1.1, UB-05): `singletonActionkey` is evaluated as in the table, against the current UoW of the running instances. The new start values are merged into the instance found, the rest of its state stays. A placeholder without a value identifies nothing: a new instance.
 - Without `singletonActionkey` an instance is re-used when it was **started with the same values** (`usecaseInstances.ts`, compared deeply) and still shows the same `recordKey`. Changes the widget makes to its UoW do not matter any more. Static use cases are always re-used.
+- The UoW of open use cases is stored in the browser. Changed `unitOfWorkDefaults` reach stored use cases as long as neither user nor widget changed the value (`withCurrentDefaults`). Released shells (<= 3.2.32) keep the old values until the local storage is cleared: rename the use case there when a change has to arrive.
 - Released shells (<= 3.2.32) compare the UoW shallowly: objects in it always lead to a new tab.
 
 ### Connecting use cases: events and commands
@@ -93,6 +95,10 @@ UoW, the command starts the next use case and maps the values:
 - `menuFolder: ""` keeps the command out of the menu.
 - Several entities in one module (guifad, lookup links): a map per entity, `"recordOpened": { "Customer": "crm.open-customer", "Order": "crm.open-order" }`. A plain key applies to the own entity of the module only.
 - Selection: toolbar commands (`menuOwnerUsecaseKey`) read `unitOfWork://selectedKeys.0`; map it to `fixedValues.<ForeignKey>` of a `table` to show the children of the selected record.
+- Often no command is needed: `list-detail` shows the selected record and, as tabs, what belongs to it. `details` lists standard modules; `keyField` is the foreign key in the other entity:
+  `"details": [{ "title": "Data", "widgetClass": "form" }, { "title": "Orders", "widgetClass": "table", "keyField": "CustomerId", "unitOfWorkDefaults": { "entityName": "Order" } }]`.
+  Layout and `readOnly` are inherited by the details.
+- Which one: `table` for searching in many records, `list-detail` for working through records one after the other, a tab per record (`recordOpened`) for comparing or longer work, `guifad` for a whole graph of entities.
 - A layout can be passed on as well (`unitOfWork://layoutDescription` for `layoutDescription`) instead of writing it twice.
 - Working example: `UShell.DemoApp/dotnet/src/DemoApp.DepotManagement/module.json`, workspace `depot.CustomerDesk`.
 

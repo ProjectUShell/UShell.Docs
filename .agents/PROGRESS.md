@@ -743,6 +743,16 @@ Decisions of the user:
   description would avoid it - decide before the module editor.
 - Not checked: touch devices, composite keys against a real server, portfolios of other products.
 
+### Z1.2 a (2026-12-21): list with detail, board, calendar, timeline
+
+- CC `src/modules`: `list-detail`, `kanban`, `calendar`, `timeline`; shared `moduleRecords.tsx` (taken out of the table module),
+  `planningParameters.ts`, `NestedModule.tsx` (a module inside another one, also the base for the dashboard), `registry.ts`.
+- New parameter types for the designer: 'items' (with `items`), 'choices', 'range', 'value', 'module', 'moduleParameters'; `fieldOf`.
+- `list-detail` hands its layout to the details: the repeated layout (see above) only remains between use cases.
+- Demo: "Customer File", "Contract Timeline" (depot), "Board", "Calendar" (to-do), `module.json` only.
+- Shell: changed `unitOfWorkDefaults` reach stored use cases (needed for the live preview of Z3 as well).
+- Next: Z1.2 b chart, dashboard, reports; c wizard, import, documents, file explorer; d text/markdown, external page, start page with tiles.
+
 ## Step 5 - CommonComponents review (2026-12-19, done - waiting for review)
 
 Review of `src` (23k lines) in three parts (guifad, data layer, generic UI). Findings `C-xx`; status
