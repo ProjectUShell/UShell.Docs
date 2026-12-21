@@ -47,7 +47,7 @@ A use case description has a key, title (placeholders may resolve from the UoW),
 `WidgetClass` addresses:
 - a **standard module** of CommonComponents by name: `table`, `form`, `list-detail`, `guifad`,
   `kanban`, `calendar`, `timeline`, `chart`, `figure`, `dashboard`, `reports`,
-  `wizard`, `import`, `documents`, `files` (all parameters, events and
+  `wizard`, `import`, `documents`, `files`, `start-page`, `text`, `web-page` (all parameters, events and
   values for commands: [standard-modules.md](standard-modules.md)). Prefer them over own widgets,
 - a widget of the shell by name (`scopeSelection`, `login`, `debug`, `portfolioChooser`, `guifadFuse`),
 - a federated remote widget (JSON `{scope, module, url}`, see `UsecaseDescription.SetRemoteWidget`),
@@ -111,9 +111,12 @@ UoW, the command starts the next use case and maps the values:
 - `fileService` names an entry of `services` in the module description; its url is a UJMW endpoint for `IAfsRepository`, relative urls start at the folder of the `module.json`:
   `"services": [{ "serviceName": "crm.files", "providerClass": "proxy", "providerArguments": { "url": "api/v1/files", "tokenSourceUid": "..." } }]`.
   `accept`, `maxSizeMb` and `directory` are convenience only: the service must check type, size, folder and rights itself.
+- `start-page`: `tiles` with `title`, `description`, `icon`, `group` and a `command` (key of any command, also of `activate-workspace`) or a `url` (new browser tab). `entityName` with `fixedValues` or `filter` shows a number; the command then gets `entityName`, `filter` and `label` and can open exactly these records in a `table`. Name its workspace in `landingWorkspaceName` of the portfolio. A tile is always shown, also when the user may not start the command: only use commands everybody with the module has.
+- `text`: Markdown in `text` (a list of lines is easier to read in JSON) or in a file (`url`). `[New customer](command:crm.new-customer?country=3)` starts a command with `commandArgs://country`. HTML is shown as text.
+- `web-page`: only for existing applications that cannot be changed; own pages are widgets. `{recordKey}` in the `url` is filled from the unit of work. The other side must allow the frame (`frame-ancestors`), it gets no token. Check the address first: UniversalBFF answers unknown addresses with the shell itself. Give a page only the `permissions` it needs; a page of the own server with `scripts` and `ownData` can do everything the shell can.
 - Values the server cannot take empty (non-nullable foreign keys and dates) need `"required": true` in the `fieldLayouts`, otherwise saving fails with "request DTO ... could not be deserialized".
 - A layout can be passed on as well (`unitOfWork://layoutDescription` for `layoutDescription`) instead of writing it twice.
-- Working example: `UShell.DemoApp/dotnet/src/DemoApp.DepotManagement/module.json`, workspaces `depot.CustomerDesk` (with `depot.NewCustomer`, `depot.PersonImport`), `depot.CustomerFile`, `depot.Files` and `depot.Dashboard`.
+- Working example: `UShell.DemoApp/dotnet/src/DemoApp.DepotManagement/module.json`, workspaces `depot.CustomerDesk` (with `depot.NewCustomer`, `depot.PersonImport`), `depot.CustomerFile`, `depot.Files`, `depot.Dashboard`, `depot.Start`, `depot.Help` and `depot.Api`.
 
 ## 4. Appearance of use cases (modal)
 

@@ -507,3 +507,54 @@ Also: `file-explorer`.
 | Output (`unitOfWork://`) | Meaning |
 |---|---|
 | `selectedFiles` | List of the keys of the selected files; the first one is selectedFiles.0. |
+
+## `start-page` - Start page
+
+Tiles that lead to the important places: each starts a command or opens an address, and can show how many records are waiting.
+
+Also: `tiles`.
+
+| Parameter | Type | Default | Meaning |
+|---|---|---|---|
+| `tiles` | list of objects | **required** | In this order. Each needs a command or an address. |
+| `tiles[].title` | text | **required** | Where the tile leads to. |
+| `tiles[].description` | text |  | Smaller text below the title. |
+| `tiles[].icon` | text |  | Name of an icon. |
+| `tiles[].group` | text |  | Tiles with the same text stand below a common heading. |
+| `tiles[].command` | command key |  | Key of a command of the module descriptions, for example one that opens a workspace. With entityName it gets entityName, filter and label (commandArgs://filter), to show the counted records. |
+| `tiles[].values` | values |  | The command reads them with commandArgs://<name>. |
+| `tiles[].url` | address |  | Without command: opens in a new browser tab. |
+| `tiles[].entityName` | entity |  | Shows the number of the records of this entity. |
+| `tiles[].fixedValues` | values |  | Counts only these records, for example { "Done": false }. |
+| `tiles[].filter` | filter |  | Counts only these records, for everything beyond equal values. |
+| `tiles[].storeName` | text |  | Only needed when several stores have an entity of this name. |
+| `title` | text |  | Heading above the content. Not needed when the tab already says it. |
+| `description` | text |  | Text below the heading. |
+| `size` | "small", "medium", "large" | `"medium"` | The number per row follows from the width of the page. |
+
+## `text` - Text
+
+Formatted text in Markdown: instructions, notes, news. Links can start commands: [New customer](command:crm.new-customer).
+
+Also: `markdown`.
+
+| Parameter | Type | Default | Meaning |
+|---|---|---|---|
+| `text` | text or list of lines |  | Markdown, as one text or as list of lines: headings, lists, tables, code, links, images. HTML is shown as text. |
+| `url` | address |  | Instead of the text: address of a Markdown file. Relative addresses start at the folder of the module.json; links and images in the file start at its folder. |
+| `title` | text |  | Heading above the content. Not needed when the tab already says it. |
+| `showContents` | boolean | `false` | The headings as list next to the text, on narrow screens it is hidden. |
+| `width` | "text", "full" | `"text"` | Long lines are hard to read; the full width is for wide tables. |
+
+## `web-page` - Web page
+
+Shows another web application or page in a frame. The other side has to allow it (X-Frame-Options, frame-ancestors), otherwise the frame stays empty.
+
+Also: `iframe`.
+
+| Parameter | Type | Default | Meaning |
+|---|---|---|---|
+| `url` | address | **required** | http or https; relative addresses start at the folder of the module.json, with / at the beginning at the server. {name} is replaced by the value of the unit of work, for example https://crm.example.com/customers/{recordKey}. No token is passed on. |
+| `title` | text |  | Heading above the content. Not needed when the tab already says it. |
+| `showToolbar` | boolean | `false` | Shows the address with "Load again" and "Open in a new browser tab". |
+| `permissions` | list of "scripts", "forms", "popups", "downloads", "ownData", "dialogs", "fullscreen", "clipboard", "camera", "microphone", "location" | `["scripts","forms","popups","downloads","ownData","fullscreen"]` | The page can never leave its frame. A page of the own server with scripts and ownData can do everything the application can. |

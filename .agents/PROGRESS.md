@@ -712,7 +712,7 @@ Order: Z1 -> Z2 -> Z3, because the designer can only offer modules and templates
 | Step | Topic | Status |
 |---|---|---|
 | Z1.1 | Base: widget registry, parameter descriptions, events -> commands; modules table, form, guifad; "double click opens a tab" | done, waiting for review (2026-12-21) |
-| Z1.2 | Further standard modules: list with detail; kanban, calendar, timeline; chart, reports, dashboard; wizard, import; documents, file explorer; markdown, external page, start page with tiles | open |
+| Z1.2 | Further standard modules: list with detail; kanban, calendar, timeline; chart, reports, dashboard; wizard, import; documents, file explorer; markdown, external page, start page with tiles | done (d waiting for review) |
 | Z2 | Page templates (classic, menu bar, areas, icon bar, two columns, focus), options breadcrumb / menu search / page navigation / footer, two or three new looks | open |
 | Z3.1 | `ushell-designer` (React project next to `ushell-ts`): CRUD interface for descriptions, local JSON file service, frame | open |
 | Z3.2 | Portfolio editor with preview | open |
@@ -776,7 +776,19 @@ Decisions of the user:
   released shell never got changed start values.
 - Demo: `services` in the `module.json` of the depot module, `PrimaryUiTokenSourceBinder.BindServices` (B-01 also concerns services);
   "New customer", "Import customers", "Files", documents in "Customer File".
-- Next: Z1.2 d text/markdown, external page, start page with tiles.
+
+### Z1.2 d (2026-12-21): start page, text, web page
+
+- CC `src/modules`: `start-page` (alias `tiles`), `text` (alias `markdown`), `web-page` (alias `iframe`); shared `moduleAddress.ts`.
+- New control `Markdown` with its own small parser (`markdownModel.ts`): no new dependency, creates elements and never HTML,
+  only http, https, mailto and tel are links. Not supported: HTML, footnotes, reference links.
+- New parameter types for the designer: 'command', 'url', 'markdown'.
+- A tile with a number passes its filter to the command, so the opened list shows exactly the counted records.
+- UniversalBFF answers unknown addresses with the shell: a wrong `url` of `web-page` showed the shell in itself again and again,
+  the module stops that and names the address.
+- Tiles cannot know whether the user may start their command, the host does not tell (open, for Z2 or Z3).
+- Demo: "Start" (`landingWorkspaceName`), "Help", "API of the server" in the depot module, `module.json` only.
+- Z1 is complete with this. Next: Z2 page templates (first check that UniversalBFF passes `ciDescriptionUrl` on).
 
 ## Step 5 - CommonComponents review (2026-12-19, done - waiting for review)
 
