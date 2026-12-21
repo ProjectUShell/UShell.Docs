@@ -833,7 +833,37 @@ Decisions of the user:
   are `data-ushell-scope` and get the normal values back. Popover/Dialog use portals anyway.
 - `allowTemplateChange`: `ShellSettings.template`, used only while the product allows it.
 - Docs: page "Gallery" (one look all templates, one template all looks).
-- Z2 complete after this review. Next: Z3 (designer); open point first: one layout per entity in the ModuleDescription.
+- Z2 complete, committed 2026-12-21.
+- Decision of the user (2026-12-21) for Z3: layouts stay per use case in the ModuleDescription (the same entity may look
+  different in different use cases). The designer avoids the repetition: a new use case starts with the layout of
+  another use case of the same entity, or one generated from the schema; no shared layout per entity.
+
+### Z3 (2026-12-21): designer `UShell.ReactFrontend/ushell-designer` - plan approved
+
+- Same stack as the shell (React 18, TS, webpack, CommonComponents ^2.0.0), port 3020, uses `AppFrame` itself.
+- Storage: `DesignerStore` interface; local dev server (`server/api.js`) on a folder (`--env folder=`), later a BFF.
+  Saving keeps the style of the file (indent, line ends). Deleted files go to `.trash`.
+- Preview (stage 2): the real shell in a frame; `ushell-ts` gets a preview mode that takes the draft by message, only
+  when its configuration allows the designer origin. Own modules as placeholders, data from the real data sources.
+- Stages: 1 frame + storage; 2 portfolio editor (all properties, CI with template/look pictures, live preview);
+  3 module editor: use cases (standard module or own placeholder, parameter forms incl. layouts, start from another use
+  case), use-case toolbar = commands with `menuOwnerUsecaseKey` (values like `unitOfWork://selectedKeys.0` offered,
+  `usecase-action` not offered while the shell throws for it), workspaces (appearance, required scopes from the
+  portfolio), static use case assignments, command targets as choice, overview where use cases land, data sources /
+  datastores / services, all command fields; entities/fields from the running data source's schema, else a schema
+  file, typing always possible; double click on a table row opens a use case with the row as input (new parameter of
+  the table module); 4 undo/redo, checks (unknown workspace / scope / use case, unreachable use case), JSON view,
+  starting templates.
+
+### Z3.1 (2026-12-21): frame and storage - waiting for review
+
+- `server/fileStore.js` (list, read with version, write only with the read version or as new file, rename, delete into
+  `.trash`, paths only inside the folder, only `.json`, no build folders, atomic write with fallback on Windows),
+  `server/api.js` (localhost only, header `X-UShell-Designer` for changes, starter files for an empty `workspace`).
+- UI: `AppFrame` classic, files by kind, JSON editor with line/column of errors, Save (Ctrl+S), Revert, Format (style of
+  the file), Rename, Delete, unsaved marker, question before losing changes, conflict dialog. 16 tests.
+- CommonComponents 2.0.0 and ModuleBase 1.1.0 are unpublished: installed with `--no-save` from the packed archives, no
+  package-lock yet.
 
 ## Step 5 - CommonComponents review (2026-12-19, done - waiting for review)
 
