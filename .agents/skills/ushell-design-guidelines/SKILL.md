@@ -30,6 +30,8 @@ Status: CommonComponents 2.0.0 (`modernization`, step 6.1, 2026-12-20).
 | `two-columns` | areas as icons with name, their menu next to them | many areas with many entries |
 | `focus` | only the top bar, the menu as drawer, search finds every page | one task at a time |
 
+Looks (`look` of the CI description): `business` (default), `dense`, `minimal`, `soft`, `modern` (dark navigation and top bar, large radii), `elegant` (warm, much space, serif headings), `vivid` (top bar in the primary color). `modern` and `vivid` color navigation and top bar only with a page template; the former layouts get their other values. `allowTemplateChange: true` lets users choose the page template in the settings (default: the product decides).
+
 `templateOptions`: `breadcrumb`, `pageNavigation` (pages of the same folder above the content; not next to a menu that shows them already), `menuSearch` (default true), `footer` (Markdown), `areaIcons` (lucide icon per area label, e.g. `{ "Sales": "users" }`; folders of a portfolio have no icon, without one `icon-bar` and `two-columns` show initials). Below 768 px the menu is a drawer. Without `template` the shell keeps its former layout and users choose vertical or horizontal. Modules do not need to know the template: they fill the space they get and never build an own page frame. Applications without shell use `AppFrame` of CommonComponents.
 
 UniversalBFF (1.1.1) does not pass `ciDescriptionUrl` of the portfolio file on; `PortfolioCiDescription.cs` of the demo host shows the workaround.

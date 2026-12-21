@@ -823,6 +823,17 @@ Decisions of the user:
   area over the page, Escape/click outside close it, focus goes back to the area. focus: drawer also on wide screens.
 - `templateOptions.areaIcons`: folders of the portfolio are text only, the CI description gives them icons.
 - Docs: own area "Page templates" in the top bar of the docs, overview with small previews of all templates.
+- Committed 2026-12-21.
+
+### Z2.3 (2026-12-21): looks modern, elegant, vivid, template choice, gallery - waiting for review
+
+- Looks change only token values. New tokens per look: heading font, panel padding, gap (a test checks that every
+  look defines every value - nested looks would inherit missing ones). `modern`/`vivid` give the regions
+  `data-ushell-region` (AppFrame) the values of a dark area; inline popups there (legacy `Dropdown`, `MenuSearch`)
+  are `data-ushell-scope` and get the normal values back. Popover/Dialog use portals anyway.
+- `allowTemplateChange`: `ShellSettings.template`, used only while the product allows it.
+- Docs: page "Gallery" (one look all templates, one template all looks).
+- Z2 complete after this review. Next: Z3 (designer); open point first: one layout per entity in the ModuleDescription.
 
 ## Step 5 - CommonComponents review (2026-12-19, done - waiting for review)
 
