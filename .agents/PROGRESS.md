@@ -715,8 +715,8 @@ Order: Z1 -> Z2 -> Z3, because the designer can only offer modules and templates
 | Z1.1 | Base: widget registry, parameter descriptions, events -> commands; modules table, form, guifad; "double click opens a tab" | done, waiting for review (2026-12-21) |
 | Z1.2 | Further standard modules: list with detail; kanban, calendar, timeline; chart, reports, dashboard; wizard, import; documents, file explorer; markdown, external page, start page with tiles | done |
 | Z2 | Page templates (classic, menu bar, areas, icon bar, two columns, focus), options breadcrumb / menu search / page navigation / footer, two or three new looks | open |
-| Z3.1 | `ushell-designer` (React project next to `ushell-ts`): CRUD interface for descriptions, local JSON file service, frame | open |
-| Z3.2 | Portfolio editor with preview | open |
+| Z3.1 | `ushell-designer` (React project next to `ushell-ts`): CRUD interface for descriptions, local JSON file service, frame | done (2026-12-21) |
+| Z3.2 | Portfolio editor with preview | done, waiting for review (2026-12-21) |
 | Z3.3 | Module editor: workspaces, menu, commands, modules with parameters, layouts of tables and forms, links | open |
 | Z3.4 | Undo, checks (missing targets), JSON view, starting templates | open |
 
@@ -855,7 +855,27 @@ Decisions of the user:
   the table module); 4 undo/redo, checks (unknown workspace / scope / use case, unreachable use case), JSON view,
   starting templates.
 
-### Z3.1 (2026-12-21): frame and storage - waiting for review
+### Z3.2 (2026-12-21): portfolio and CI editor, preview - waiting for review
+
+- Designer: "Form" / "JSON" per file. `PortfolioForm` (all properties of `PortfolioDescription`: application, CI url,
+  module list with order, application scopes with known values and constraints, runtime tags, sign-in with
+  `authenticatedAccess.primaryUiTokenSources`, token sources (`authTokenConfigs`, fields the shell does not read are
+  marked, warning for `clientSecret`), anonymous access, legal), `CiForm` (template and look as radio cards with
+  `PageTemplatePreview` in the chosen color, options, footer, area icons, color presets and picker, density, mode,
+  customizing, logos with picture). Proposals from the folder (workspace, command, use case keys, CI and module files).
+  Unknown properties stay; empty optional fields are removed.
+- Shell preview mode (`ushell-ts/src/portfolio-handling/DesignerPreview.ts`): `?designerPreview` in a frame +
+  `<meta name="designerOrigins">` (dev server: `http://localhost:3020`, `--env designer=`); messages
+  `ushell-preview-ready` / `ushell-designer-draft`, only from the parent with an allowed origin. The draft (portfolio
+  FILE) is laid over the portfolio the server delivers (UniversalBFF adds its sign-in and maps `depot` to
+  `depot/module.json`); modules and CI of the draft are not loaded; user look/template settings are off.
+- Designer server: `GET /api/pictures/<path>` (pictures of the folder, read only, CSP for SVG).
+- CC: `PageTemplatePreview` exported (was a docs helper), docs example "Pictures of the templates".
+- Checks: designer 29 tests, shell 62, CC tests, typecheck, docs build; browser against the DemoApp folder: CI
+  template/look/color changes appear in the preview without saving, the user's `ShellSettings` unchanged.
+- Open for Z3.3: module form; the preview restarts the shell in place for each change (open tabs may stay).
+
+### Z3.1 (2026-12-21): frame and storage - done
 
 - `server/fileStore.js` (list, read with version, write only with the read version or as new file, rename, delete into
   `.trash`, paths only inside the folder, only `.json`, no build folders, atomic write with fallback on Windows),
