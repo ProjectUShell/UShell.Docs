@@ -716,8 +716,8 @@ Order: Z1 -> Z2 -> Z3, because the designer can only offer modules and templates
 | Z1.2 | Further standard modules: list with detail; kanban, calendar, timeline; chart, reports, dashboard; wizard, import; documents, file explorer; markdown, external page, start page with tiles | done |
 | Z2 | Page templates (classic, menu bar, areas, icon bar, two columns, focus), options breadcrumb / menu search / page navigation / footer, two or three new looks | open |
 | Z3.1 | `ushell-designer` (React project next to `ushell-ts`): CRUD interface for descriptions, local JSON file service, frame | done (2026-12-21) |
-| Z3.2 | Portfolio editor with preview | done, waiting for review (2026-12-21) |
-| Z3.3 | Module editor: workspaces, menu, commands, modules with parameters, layouts of tables and forms, links | open |
+| Z3.2 | Portfolio editor with preview | done (2026-12-21) |
+| Z3.3 | Module editor: workspaces, menu, commands, modules with parameters, layouts of tables and forms, links | done, waiting for review (2026-12-21) |
 | Z3.4 | Undo, checks (missing targets), JSON view, starting templates | open |
 
 Decisions of the user:
@@ -855,7 +855,29 @@ Decisions of the user:
   the table module); 4 undo/redo, checks (unknown workspace / scope / use case, unreachable use case), JSON view,
   starting templates.
 
-### Interim (2026-12-21): top bar of the shell - waiting for review
+### Z3.3 (2026-12-21): module editor - waiting for review
+
+- Designer `src/module`: `ModuleForm` (tabs Overview, Workspaces, Use cases, Commands, Data), `moduleModel.ts`
+  (place of a command from `menuFolder` + `menuOwnerUsecaseKey`, where use cases land, renaming keys with
+  all references incl. nested `events` and `command` of dashboards / start pages, proposals for
+  `mapDynamic`), `ParameterField` (editor per `ModuleParameterType` of the CC registry), `LayoutEditor`,
+  `DynamicMapping`, `schemas.ts`. Shared: `forms/ListEditor`, `forms/JsonField`.
+- Shell preview: `ushell-preview-schema` per data store (key, SchemaRoot) after loading it - the shell joins
+  all modules into one, so the module itself is unknown there; the designer joins the stores of a module.
+  `ushell-designer-show` navigates to a workspace path (pattern checked, keeps `?designerPreview`).
+- Static assignments can be set on both sides: "Always there in" of a use case (several workspaces) and
+  "Always there" of a workspace (with order and start values) - asked by the user.
+- `targetWorkspacePath`: the shell does not read it; the command editor chooses `targetWorkspaceKey` (what
+  the shell uses) and shows an existing `targetWorkspacePath` as "old" field. `usecase-action` is not
+  offered for new commands, existing ones stay editable with a hint.
+- Fields the shell does not evaluate (semantic, WarningToConfirm, iconKeyChecked, availability tags,
+  locateAfterCommand, locationPriority, set-runtime-tag, navigate, datasources) are marked.
+- Checked: designer 38 tests, shell 67, typecheck; browser: depot module (overview, use case form, events,
+  link to the command, workspaces, data), schemas of depot/todo/usrmgmt stores arrive, "show" works.
+- Not checked: the module editor together with the preview of the same folder (the module lives in
+  `DemoApp.DepotManagement`, the designer of the demo serves `DemoApp.Host`); saving (nothing saved).
+
+### Interim (2026-12-21): top bar of the shell - committed (CC 51951cf, ReactFrontend f724e43, Docs ea0094b)
 
 - User decision: settings move into the avatar menu; appearance in a side panel; open use cases as a list with actions.
 - CC: `UserMenu` (avatar with initials from `ShellMenu.user`, dark mode, "Appearance…" -> Drawer `AppearanceSettings`
@@ -868,7 +890,7 @@ Decisions of the user:
   only as second line). The icons `UserCircleIcon`, `UserPlusIcon`, `UserMinusIcon` of the shell are unused now (not
   deleted).
 
-### Z3.2 (2026-12-21): portfolio and CI editor, preview - waiting for review
+### Z3.2 (2026-12-21): portfolio and CI editor, preview - committed (CC 501f2a7, ReactFrontend 99cf366, Docs a13b477)
 
 - Designer: "Form" / "JSON" per file. `PortfolioForm` (all properties of `PortfolioDescription`: application, CI url,
   module list with order, application scopes with known values and constraints, runtime tags, sign-in with
