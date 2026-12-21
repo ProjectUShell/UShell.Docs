@@ -578,6 +578,34 @@ The value of CC lies in binding data sources (FUSE-fx) easily. G5 in three parts
 
 ### 6.3 New components for administrative software (user selects/prioritizes; spec first)
 
+Selected by the user on 2026-12-21, in this order (numbers of the proposal list). Per component: spec, OK, build with
+FUSE-fx binding where it makes sense, docs, showcase, tests, review.
+
+| Order | No. | Component | Status |
+|---|---|---|---|
+| 1 | 4 | Business inputs: amount with currency, percent, IBAN, tax id, period, month/year, time/duration | done (2026-12-21) |
+| 2 | 3 | Wizard: steps with validation, saved intermediate state, summary | spec |
+| 3 | 5 | File upload and document list with preview (PDF, images) | open |
+| 4 | 9 | Import assistant for CSV/Excel: map columns, show errors, take over (uses the wizard) | open |
+| 5 | 10 | Calendar and timeline | open |
+| 6 | 6 | History and comparison of changes: who, when, old -> new | open |
+
+All others are in `BACKLOG.md`.
+
+#### 6.3-4 Business inputs - reviewed and committed 2026-12-21
+
+- `src/controls`: `businessValues.ts` (read, check, format; no React), `ParsedInput` (internal base: free typing, format
+  when left, error text only after leaving), eight inputs on top. `PeriodInput` uses two native date inputs.
+- Decisions of the user: percent stored as 19 (option 0.19), duration in minutes only, a wrong IBAN / tax ID prevents
+  saving (option `warn`).
+- A text that cannot be read stays visible and is delivered as NaN (numbers) or as typed (time, month), so that forms
+  block it. It is never replaced by the old value.
+- `FormField` shows the text a control reports (`useFieldReport`), an own `error` wins.
+- `valueFormat` in `FieldLayout` (`src/binding/valueFormats.ts`): forms, Guifad, mass edit and tables. Period end and
+  currency are combined with their partner field only when both can be changed at the same time.
+- `formatDuration` was already exported by the charts (milliseconds): ours are `parseMinutes` / `formatMinutes`.
+- Checks: 391 CC tests, 47 shell tests, builds, docs, showcase page "Inputs & Selection" in the browser.
+
 ## Step 5 - CommonComponents review (2026-12-19, done - waiting for review)
 
 Review of `src` (23k lines) in three parts (guifad, data layer, generic UI). Findings `C-xx`; status

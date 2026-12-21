@@ -48,6 +48,7 @@ column states that separately. A ❌ there is design debt DD-04, not a missing c
 | Reports | `components/report` | ✅ | ✅ |
 | Dashboard, card board | `src/boards`, `binding/DataSourceKanban` | ✅ `Dashboard` (arranged by the user), `KanbanBoard`, `DataSourceKanban` | ✅ |
 | Icons | `src/icons` | ✅ `Icon`, `registerIcons`, 150 icons by name | ✅ |
+| Business inputs | `src/controls`, `binding/valueFormats` | ✅ amount, percent, IBAN, tax ID, period, month, time, duration; `valueFormat` in the layout | ✅ |
 | Schema editor | `components/schema-editor` | ✅ | ❌ |
 | Charts | generic chart widget | ❓ | ❌ |
 | PDF viewing | generic viewer | ❌ | - |
@@ -256,6 +257,10 @@ Decided 2026-11-06:
   formatted by `format` / `categoryFormat` (DataTable types + `duration` in ms). Keep `tableToggle` on (the
   accessible form); pass `loading` / `error` / `onRetry` instead of swapping the chart for own placeholders. Give
   series an explicit `color` slot when filters add or remove series. Old report charts are shells over these.
+- Amounts, percent, IBAN, tax numbers, periods, months, times and durations: the business inputs, never a `TextInput`
+  with own checks. In declarative modules `valueFormat` in the field layout (docs page "Value formats"). The checks also
+  work without React (`validateIban`, `parseMinutes`, ...).
+- A control that checks its value itself reports it with `useFieldReport`; the `FormField` shows it.
 - Icons: `<Icon name='pencil' />`, never an own svg or a new file in `_Icons`; alone and with a meaning only with
   `label`. Missing in the set: `registerIcons` in the module, a new entry in `iconSet` only if several products need it.
   `iconKey` / `iconName` in module.json take the same names (`fa-...` too).
