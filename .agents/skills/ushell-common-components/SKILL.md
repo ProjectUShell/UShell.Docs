@@ -59,7 +59,7 @@ column states that separately. A ❌ there is design debt DD-04, not a missing c
 | `userInput://` dialog (typed fields, collected per command) | generic form dialog | ❌ (UB-07) | - |
 | Server command progress/notification area | generic progress UI | ❌ (UB-32) | - |
 | QR code display (and optionally scan) | generic component; reference port of the legacy QR widget | ❌ (UB-61) | - |
-| Wizard mechanics | generic step container driven by UoW | ❌ | - |
+| Wizard mechanics | `src/wizard`, `controls/Stepper` | ✅ `Wizard`, `useWizard`, `WizardSummary`, `DataSourceWizard` (record of a data source), `Stepper` | ✅ |
 
 ### The public surface is part of the layer contract
 
@@ -260,6 +260,11 @@ Decided 2026-11-06:
 - Amounts, percent, IBAN, tax numbers, periods, months, times and durations: the business inputs, never a `TextInput`
   with own checks. In declarative modules `valueFormat` in the field layout (docs page "Value formats"). The checks also
   work without React (`validateIban`, `parseMinutes`, ...).
+- Rare entries with an order: `Wizard`, for one record `DataSourceWizard` (a step names its `fields`). Give every step its
+  `fields`, also with own `render`: server errors, "Skip" and the summary need them. Save once at the end. Progress goes
+  to the unit of work with `onProgressChange` / `initialProgress` (null = finished, store that too). The shell keeps the
+  unit of work unencrypted in the local storage of the browser: no personal or bank data on shared computers.
+- Fields that depend on other values: `fieldApplies` of the form, not own hiding (hidden required fields would block).
 - A control that checks its value itself reports it with `useFieldReport`; the `FormField` shows it.
 - Icons: `<Icon name='pencil' />`, never an own svg or a new file in `_Icons`; alone and with a meaning only with
   `label`. Missing in the set: `registerIcons` in the module, a new entry in `iconSet` only if several products need it.

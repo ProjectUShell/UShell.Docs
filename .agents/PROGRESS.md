@@ -584,13 +584,25 @@ FUSE-fx binding where it makes sense, docs, showcase, tests, review.
 | Order | No. | Component | Status |
 |---|---|---|---|
 | 1 | 4 | Business inputs: amount with currency, percent, IBAN, tax id, period, month/year, time/duration | done (2026-12-21) |
-| 2 | 3 | Wizard: steps with validation, saved intermediate state, summary | spec |
+| 2 | 3 | Wizard: steps with validation, saved intermediate state, summary | done (2026-12-21) |
 | 3 | 5 | File upload and document list with preview (PDF, images) | open |
 | 4 | 9 | Import assistant for CSV/Excel: map columns, show errors, take over (uses the wizard) | open |
 | 5 | 10 | Calendar and timeline | open |
 | 6 | 6 | History and comparison of changes: who, when, old -> new | open |
 
 All others are in `BACKLOG.md`.
+
+#### 6.3-3 Wizard - reviewed and committed 2026-12-21
+
+- `src/wizard`: `useWizard` (logic), `Wizard` (view), `WizardSummary`, `DataSourceWizard` on top of `useDataSourceForm`;
+  `controls/Stepper`.
+- Decisions of the user: the stepper leads to visited steps (option `navigation='free'`); the progress is a plain object
+  for the unit of work, `storageKey` for the browser is off by default; no declarative wizard for `module.json` yet
+  (steps are plain objects with field names, so it can be added).
+- New form option `fieldApplies`: fields of steps that do not apply are not checked and saved with their former value.
+- Finding: the shell stores the unit of work in the local storage, unencrypted. Documented; same privacy as `storageKey`.
+- Fixed on the way: a required lookup of a new record had the value 0 and counted as filled.
+- Not included: several entities in one transaction (own service in `onFinish`).
 
 #### 6.3-4 Business inputs - reviewed and committed 2026-12-21
 
