@@ -267,7 +267,8 @@ Decided 2026-11-06:
   unit of work unencrypted in the local storage of the browser: no personal or bank data on shared computers.
 - Files: `FileInput` when they belong to a record that is not saved yet, `DataSourceDocuments` for the documents of a
   record (entity with file name, size, key; `saveDocuments` after creating the record), `AfsDocuments` for a plain folder,
-  `AfsExplorer` for folders with subfolders (tree, moving). `directory` only limits the view, the server must protect the rest;
+  `AfsExplorer` for folders with subfolders (multiple selection, copy/move/rename/delete also of folders, search,
+  clipboard; logic without UI in `src/files/explorer/afsOperations.ts`). `directory` only limits the view, the server must protect the rest;
   never let the explorer show folders with files of records (moving breaks their keys).
   Contents never go into an entity field: they go through a `FileStore`. Standard on the server is `IAfsRepository`
   (AbstractFileSystem) registered as UJMW endpoint, on the client `createAfsFileStore(service, { directory })`.

@@ -628,6 +628,22 @@ All others are in `BACKLOG.md`.
   still work with the key (it contains a random GUID); there is still no permission per record.
 - Checked against the real server; the drag with a mouse only with simulated events (the test tool misses the target).
 
+#### 6.3-5c: `AfsExplorer` version 2 (2026-12-21)
+
+- Goal of the user: at least equal to the AFS-Explorer of the AbstractFileSystem repo. Added: multiple selection (Ctrl, Shift,
+  frame, checkboxes), folders in the list, rename/move/copy/delete of folders, clipboard (also files of the OS), Ctrl while
+  dragging = copy, search below the open folder, context menus, shortcuts, back/forward, path input, status bar,
+  replace / keep both / skip, progress + cancel. Left out: mounting sources, "Open with".
+- `IAfsRepository` has neither copy nor folder rename: folders are moved file by file, copies go through the browser
+  (scan first, then files, then remove the emptied folders; skipped files keep their folder). Wish for the
+  AbstractFileSystem: own methods for copying and for renaming/moving folders.
+- Replacing never deletes first: the old file gets a temporary name, is deleted after the new one is stored, otherwise renamed back.
+- Dialogs and menus are rendered outside of the region element: React events bubble through portals, F2/Del/Ctrl+V of
+  a dialog would reach the explorer.
+- Uploads keep their target per file (`useFileUpload.add(files, context)`); one refresh for all uploads finished within 250 ms.
+- Testing: jsdom has no DragEvent (`ctrlKey` has to be defined on the event); injecting files into the hidden input without
+  the Upload button uses the last chosen folder.
+
 #### 6.3-3 Wizard - reviewed and committed 2026-12-21
 
 - `src/wizard`: `useWizard` (logic), `Wizard` (view), `WizardSummary`, `DataSourceWizard` on top of `useDataSourceForm`;
