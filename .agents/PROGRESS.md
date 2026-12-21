@@ -717,8 +717,8 @@ Order: Z1 -> Z2 -> Z3, because the designer can only offer modules and templates
 | Z2 | Page templates (classic, menu bar, areas, icon bar, two columns, focus), options breadcrumb / menu search / page navigation / footer, two or three new looks | open |
 | Z3.1 | `ushell-designer` (React project next to `ushell-ts`): CRUD interface for descriptions, local JSON file service, frame | done (2026-12-21) |
 | Z3.2 | Portfolio editor with preview | done (2026-12-21) |
-| Z3.3 | Module editor: workspaces, menu, commands, modules with parameters, layouts of tables and forms, links | done, waiting for review (2026-12-21) |
-| Z3.4 | Undo, checks (missing targets), JSON view, starting templates | open |
+| Z3.3 | Module editor: workspaces, menu, commands, modules with parameters, layouts of tables and forms, links | done (2026-12-21) |
+| Z3.4 | Undo, checks (missing targets), JSON view, starting templates | done, waiting for review (2026-12-22) |
 
 Decisions of the user:
 - The template (structure) stands in the CI description next to look and color; template and look are independent. Before
@@ -855,7 +855,19 @@ Decisions of the user:
   the table module); 4 undo/redo, checks (unknown workspace / scope / use case, unreachable use case), JSON view,
   starting templates.
 
-### Z3.3 (2026-12-21): module editor - waiting for review
+### Z3.4 (2026-12-22): undo, checks, JSON view, templates - waiting for review
+
+- Designer: undo / redo in `App.tsx` (history of texts per open file, steps after 800 ms pause, 200 at
+  most; buttons and Ctrl+Z / Ctrl+Y outside of text fields); `checks/checks.ts` (`checkModule`,
+  `checkPortfolio`) with `ChecksPanel` above the form, findings of modules lead to their place
+  (`goRequest` of `ModuleForm`); `ListEditor` shows the selected entry as JSON; `store/templates.ts`
+  with templates per kind, chosen in `NewFileDialog` (entity asked when needed).
+- Workspaces of other modules: targets in the folder are fine, others are a warning (the server may
+  deliver the module).
+- Checked: designer 47 tests, typecheck; browser: module of the user (no findings), undo buttons, the
+  template choice in "New file" (nothing created).
+
+### Z3.3 (2026-12-21): module editor - committed (ReactFrontend 837ac5f, Docs 7f7cc31)
 
 - Designer `src/module`: `ModuleForm` (tabs Overview, Workspaces, Use cases, Commands, Data), `moduleModel.ts`
   (place of a command from `menuFolder` + `menuOwnerUsecaseKey`, where use cases land, renaming keys with
