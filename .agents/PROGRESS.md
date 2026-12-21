@@ -815,6 +815,14 @@ Decisions of the user:
 - `TopBarActions` separated from `TopBar`, used by both. `NavMenu` got `overflow`.
 - Demo: `default.ci.json` with `areas`; `PortfolioCiDescription.cs` (B-11).
 - `allowTemplateChange` comes with the choice in the settings (Z2.3).
+- Committed 2026-12-21.
+
+### Z2.2 (2026-12-21): icon bar, two columns, focus - waiting for review
+
+- `AreaRail` (areas as a vertical row, arrow keys, tooltips or labels, initials without icon). icon-bar: menu of the
+  area over the page, Escape/click outside close it, focus goes back to the area. focus: drawer also on wide screens.
+- `templateOptions.areaIcons`: folders of the portfolio are text only, the CI description gives them icons.
+- Docs: own area "Page templates" in the top bar of the docs, overview with small previews of all templates.
 
 ## Step 5 - CommonComponents review (2026-12-19, done - waiting for review)
 
