@@ -47,9 +47,9 @@ A use case description has a key, title (placeholders may resolve from the UoW),
 `WidgetClass` addresses:
 - a **standard module** of CommonComponents by name: `table`, `form`, `list-detail`, `guifad`,
   `kanban`, `calendar`, `timeline`, `chart`, `figure`, `dashboard`, `reports`,
-  `wizard`, `import`, `documents`, `files`, `start-page`, `text`, `web-page` (all parameters, events and
+  `wizard`, `import`, `documents`, `files`, `start-page`, `portfolio-chooser`, `text`, `web-page` (all parameters, events and
   values for commands: [standard-modules.md](standard-modules.md)). Prefer them over own widgets,
-- a widget of the shell by name (`scopeSelection`, `login`, `debug`, `portfolioChooser`, `guifadFuse`),
+- a widget of the shell by name (`scopeSelection`, `login`, `debug`, `guifadFuse`; `portfolioChooser` is now the standard module `portfolio-chooser`),
 - a federated remote widget (JSON `{scope, module, url}`, see `UsecaseDescription.SetRemoteWidget`),
 - in future a WebComponent (keep the contract open for it).
 

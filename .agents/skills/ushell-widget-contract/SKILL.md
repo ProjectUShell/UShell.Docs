@@ -111,8 +111,8 @@ Target additions (optional fields, additive): `instanceKey` (resolved instance-k
 
 | WidgetClass form | Loaded by |
 |---|---|
-| Standard module (`table`, `form`, `list-detail`, `guifad`, `kanban`, `calendar`, `timeline`, `chart`, `figure`, `dashboard`, `reports`, `wizard`, `import`, `documents`, `files`, `start-page`, `text`, `web-page`) | registry of CommonComponents (`findStandardModule`) |
-| Widget of the shell (`guifadFuse`, `scopeSelection`, `login`, `debug`, `portfolioChooser`) | `WorkspaceManager.renderWidget` |
+| Standard module (`table`, `form`, `list-detail`, `guifad`, `kanban`, `calendar`, `timeline`, `chart`, `figure`, `dashboard`, `reports`, `wizard`, `import`, `documents`, `files`, `start-page`, `portfolio-chooser`, `text`, `web-page`) | registry of CommonComponents (`findStandardModule`) |
+| Widget of the shell (`guifadFuse`, `scopeSelection`, `login`, `debug`; `portfolioChooser` is found as alias of `portfolio-chooser` first) | `WorkspaceManager.renderWidget` |
 | JSON `{scope, module, url}` | federation (`ModuleLoader`, `FederatedComponentProxy`) |
 | WebComponent tag/URL | future; keep the contract open |
 

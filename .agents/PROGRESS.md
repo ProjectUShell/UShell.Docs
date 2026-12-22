@@ -728,8 +728,8 @@ Order: Z1 -> Z2 -> Z3, because the designer can only offer modules and templates
 | Step | Topic | Status |
 |---|---|---|
 | Z4.1 | DemoApp: folder `Descriptions` delivered as it is on the disk (portfolios with the sign-in of the server, portfolio index, modules, CI) | done (2026-12-22) |
-| Z4.2 | DemoApp: file service of the designer (`/api/files`) on that folder; designer build under `/designer/` hosted by the DemoApp | done, waiting for review (2026-12-22) |
-| Z5 | Portfolio chooser as CC standard module (`portfolio-chooser`), switching portfolios in the shell (`.json` named twice today) | open |
+| Z4.2 | DemoApp: file service of the designer (`/api/files`) on that folder; designer build under `/designer/` hosted by the DemoApp | done (2026-12-22) |
+| Z5 | Portfolio chooser as CC standard module (`portfolio-chooser`), switching portfolios in the shell (`.json` named twice today) | done, waiting for review (2026-12-22) |
 | Z4.3 | ModelDesigner (own repo, own branch): logic out of the WinForms app into a library, HTTP API, frontend without WebView2, base path, `AddModelDesigner`/`UseModelDesigner` with the paths of the host; option: generated project uses the in-memory `LocalRepository` (fusefx-repositorycontract) instead of EF | open |
 | Z4.4 | DemoApp: new domain project (inventory) whose model is built with the hosted ModelDesigner | open |
 
@@ -739,7 +739,24 @@ Decisions of the user (2026-12-22):
 - The preview of the hosted designer uses the dev shell on port 3000 (the NuGet bundle 3.2 has no preview mode).
 - Order: Z4.1, Z4.2, Z5, Z4.3, Z4.4. Google sign-in postponed.
 
-### Z4.2 (2026-12-22): designer hosted by the demo - waiting for review
+### Z5 (2026-12-22): portfolio chooser - waiting for review
+
+- CC `src/modules/PortfolioChooserModule.tsx`: standard module `portfolio-chooser` (alias `portfolioChooser`, so it wins
+  over the shell widget), parameters `title`, `description`, `indexUrl` (default `PortfolioIndex.json` next to
+  `<meta name="portfolioLocation">`), `filterTags`, `searchFrom` (7); component `PortfolioChooser` (`entries`,
+  `onChoose`, `current`) and helpers. Cards like the start page, tag filters as toggle rows (only values that still
+  lead somewhere), search, current one marked (`aria-current`), loading / error with "Try again" / empty / no match
+  with "Show all"; broken entries are skipped, an HTML answer counts as error. A choice is a link to
+  `<base>?portfolio=<name>` (full start of the shell, new tab possible). 8 tests, docs page with 9 examples.
+- Shell: `PortfolioLoader` strips `.json` from the portfolio name; `PortfolioSelector` (deprecated) wraps the new
+  component; `PortfolioConnector` unused but kept. Designer: offers the module automatically (registry).
+- Skills: standard-modules reference, declarative model, widget contract, design debt.
+- Checks: CC 639 tests + typecheck, shell 78, designer 55, both typechecks against CC packed as 2.0.0 (version set only
+  inside the archive); browser: docs page (filters, current, empty, error); a probe portfolio in `Descriptions` was
+  listed by the DemoApp index and loaded by the shell 3000 (workspace needs sign-in, not done); probe removed.
+- To do for the user: configure the default portfolio in the designer (workspace with a `portfolio-chooser` use case).
+
+### Z4.2 (2026-12-22): designer hosted by the demo - committed
 
 - `DemoApp.Host/DesignerHosting.cs`: `/designer/` serves `designer-dist` (from `build-designer.ps1`, git-ignored; a hint
   page when it is missing), `/designer/api/files` and `/designer/api/pictures` = the file interface of the designer's

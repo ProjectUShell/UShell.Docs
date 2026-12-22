@@ -86,7 +86,8 @@ consistent between widgets.
 | `scopeSelection` (`EntitySelection`) | `entityName`, `scopeKey`, `layoutDescription` | no; triggers `switchScope` |
 | `EntityTableModule` | `entityName`, `layoutDescription`, `pageSizes` (default `[50,100,200,500]`) | no |
 | `debug`, `demo` | the whole widget | no |
-| `portfolioChooser`, `login` | nothing (shell state only) | no |
+| `login` | nothing (shell state only) | no |
+| `portfolioChooser` | now standard module `portfolio-chooser` (`title`, `description`, `indexUrl`, `filterTags`, `searchFrom`) | no |
 
 Note `entityName` versus `rootEntityName` for the same concept.
 

@@ -532,6 +532,22 @@ Also: `tiles`.
 | `description` | text |  | Text below the heading. |
 | `size` | "small", "medium", "large" | `"medium"` | The number per row follows from the width of the page. |
 
+## `portfolio-chooser` - Portfolio chooser
+
+The portfolios of the host to choose from (its PortfolioIndex.json), with search and filters by their tags. Choosing one starts the shell with it.
+
+Also: `portfolioChooser` (the older widget of the shell).
+
+| Parameter | Type | Default | Meaning |
+|---|---|---|---|
+| `title` | text |  | Heading above the content. Not needed when the tab already says it. |
+| `description` | text |  | Text above the portfolios. |
+| `indexUrl` | address |  | Address of the portfolio index (a list of { label, portfolioUrl, tags }). Default: 'PortfolioIndex.json' next to the portfolios of the shell. |
+| `filterTags` | list of texts |  | Tag names offered as filters, in this order. Default: all tags of the portfolios. |
+| `searchFrom` | number | `7` | From how many portfolios on a search field is shown. |
+
+Index entries: `{ label, portfolioUrl, tags?, description?, icon? }`. A choice opens `<base>?portfolio=<portfolioUrl without .json>` (a full start of the shell; a link, so it can open in a new tab). The DemoApp lists all portfolios of its `Descriptions` folder, tags from `portfolioTags` of a portfolio.
+
 ## `text` - Text
 
 Formatted text in Markdown: instructions, notes, news. Links can start commands: [New customer](command:crm.new-customer).
