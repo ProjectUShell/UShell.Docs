@@ -727,8 +727,8 @@ Order: Z1 -> Z2 -> Z3, because the designer can only offer modules and templates
 
 | Step | Topic | Status |
 |---|---|---|
-| Z4.1 | DemoApp: folder `Descriptions` delivered as it is on the disk (portfolios with the sign-in of the server, portfolio index, modules, CI) | done, waiting for review (2026-12-22) |
-| Z4.2 | DemoApp: file service of the designer (`/api/files`) on that folder; designer build under `/designer/` hosted by the DemoApp | open |
+| Z4.1 | DemoApp: folder `Descriptions` delivered as it is on the disk (portfolios with the sign-in of the server, portfolio index, modules, CI) | done (2026-12-22) |
+| Z4.2 | DemoApp: file service of the designer (`/api/files`) on that folder; designer build under `/designer/` hosted by the DemoApp | done, waiting for review (2026-12-22) |
 | Z5 | Portfolio chooser as CC standard module (`portfolio-chooser`), switching portfolios in the shell (`.json` named twice today) | open |
 | Z4.3 | ModelDesigner (own repo, own branch): logic out of the WinForms app into a library, HTTP API, frontend without WebView2, base path, `AddModelDesigner`/`UseModelDesigner` with the paths of the host; option: generated project uses the in-memory `LocalRepository` (fusefx-repositorycontract) instead of EF | open |
 | Z4.4 | DemoApp: new domain project (inventory) whose model is built with the hosted ModelDesigner | open |
@@ -739,7 +739,20 @@ Decisions of the user (2026-12-22):
 - The preview of the hosted designer uses the dev shell on port 3000 (the NuGet bundle 3.2 has no preview mode).
 - Order: Z4.1, Z4.2, Z5, Z4.3, Z4.4. Google sign-in postponed.
 
-### Z4.1 (2026-12-22): descriptions folder of the demo - waiting for review
+### Z4.2 (2026-12-22): designer hosted by the demo - waiting for review
+
+- `DemoApp.Host/DesignerHosting.cs`: `/designer/` serves `designer-dist` (from `build-designer.ps1`, git-ignored; a hint
+  page when it is missing), `/designer/api/files` and `/designer/api/pictures` = the file interface of the designer's
+  dev server in C# (same rules: versions = first 16 hex of SHA-1, 409 on create of an existing / stale version,
+  `.trash`, skipped folders, depth 5, 5 MB), on the descriptions folder; loopback + localhost host only, changes need
+  `X-UShell-Designer`.
+- Designer: `store/apiBase.ts` (interface next to the page), production `publicPath: "auto"`; picture URLs too.
+- Shell dev server: designer origins default `http://localhost:3020 http://localhost:5300`.
+- Checked: page, redirect, list/create/409/save/stale 409/rename/delete over HTTP, bad paths, foreign host; a saved
+  portfolio is delivered to the shell at once; browser: hosted designer opens `default.portfolio.json`, preview (dev
+  shell 3000) shows the demo.
+
+### Z4.1 (2026-12-22): descriptions folder of the demo - committed (DemoApp 59a73a5)
 
 - `DemoApp.Host/DescriptionsFolder.cs` (middleware before UniversalBFF): `/{name}.portfolio.json` = file of
   `Descriptions/` + sign-in fields of the server answer (`primaryUiTokenSourceUid`, `authenticatedAccess`,
