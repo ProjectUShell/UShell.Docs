@@ -729,8 +729,8 @@ Order: Z1 -> Z2 -> Z3, because the designer can only offer modules and templates
 |---|---|---|
 | Z4.1 | DemoApp: folder `Descriptions` delivered as it is on the disk (portfolios with the sign-in of the server, portfolio index, modules, CI) | done (2026-12-22) |
 | Z4.2 | DemoApp: file service of the designer (`/api/files`) on that folder; designer build under `/designer/` hosted by the DemoApp | done (2026-12-22) |
-| Z5 | Portfolio chooser as CC standard module (`portfolio-chooser`), switching portfolios in the shell (`.json` named twice today) | done, waiting for review (2026-12-22) |
-| Z4.3 | ModelDesigner (own repo, own branch): logic out of the WinForms app into a library, HTTP API, frontend without WebView2, base path, `AddModelDesigner`/`UseModelDesigner` with the paths of the host; option: generated project uses the in-memory `LocalRepository` (fusefx-repositorycontract) instead of EF | open |
+| Z5 | Portfolio chooser as CC standard module (`portfolio-chooser`), switching portfolios in the shell (`.json` named twice today) | done (2026-12-22) |
+| Z4.3 | ModelDesigner (own repo, own branch): logic out of the WinForms app into a library, HTTP API, frontend without WebView2, base path, `AddModelDesigner`/`UseModelDesigner` with the paths of the host; option: generated project uses the in-memory `LocalRepository` (fusefx-repositorycontract) instead of EF | done, waiting for review (2026-12-22) |
 | Z4.4 | DemoApp: new domain project (inventory) whose model is built with the hosted ModelDesigner | open |
 
 Decisions of the user (2026-12-22):
@@ -739,7 +739,29 @@ Decisions of the user (2026-12-22):
 - The preview of the hosted designer uses the dev shell on port 3000 (the NuGet bundle 3.2 has no preview mode).
 - Order: Z4.1, Z4.2, Z5, Z4.3, Z4.4. Google sign-in postponed.
 
-### Z5 (2026-12-22): portfolio chooser - waiting for review
+### Z4.3 (2026-12-22): ModelDesigner as library and hosted - waiting for review
+
+Repo `F:\dev\SmartStandards\FUSE-fx.ModelDesigner`, branch `modernization` (from `master`; `.github/` there is not ours).
+- New `FUSE-fx.ModelDesigner.Core` (net10.0): `ModelDesignerService` (the logic of `SchemaEditor.cs`, per instance),
+  `ModelDesignerSettings` (+ `FromFile`, enum as text, relative paths), `DataStoreKind.InMemory` (generates
+  `{Schema}InMemoryDataStore : InMemoryDataStore, I{Schema}DataStore`, no DbContext / EF store),
+  `AddModelDesigner` / `UseModelDesigner` (frontend folder below a base path, `api/model` GET/PUT with versions,
+  `api/generate-code`, `api/model-from-code`; loopback + localhost only, header `X-ModelDesigner`). README.
+- WinForms app: `SchemaEditorService` is a wrapper with the same static members (reads `GenerationSettings.json`).
+- Frontend `js/schema-editor`: `bl/HttpModelHost.ts`; `App.tsx` uses it without WebView2 (load at start, save with
+  version, bar: file, kind of store, status, "Generate code", "Model from code"); WebView listener in an effect;
+  `homepage: "."`, no `<base href="/">`; the committed `build/` is rebuilt (the WinForms app embeds it).
+- "Local repo" (user): the C# package has no `LocalRepository`; its in-memory types are `InMemoryDataStore` /
+  `InMemoryRepository` (System.Data.Fuse.Convenience) - used for the option.
+- Checks: old vs. new generator on a sample model (inheritance, domain objects, relations, indices, both flag sets,
+  code -> model) byte-identical; generated in-memory store compiled against FUSE-fx.RepositoryContract 3.0.2 and run
+  (add + count + get) - needs `FUSE-fx.EntityAnnotations` at runtime (not a dependency of 3.0.2); test project
+  `FUSE-fx.ModelDesigner.Core.Tests` (MSTest, TestServer) 5 tests; solution builds; browser on a probe host:
+  `/modeldesigner/` loads, create entity, save, generate (3 files), reload shows the model.
+- Seen, unchanged: after loading a saved model the editor shows the nodes at other screen positions than before
+  (positions are saved; camera/board mapping of the editor).
+
+### Z5 (2026-12-22): portfolio chooser - committed
 
 - CC `src/modules/PortfolioChooserModule.tsx`: standard module `portfolio-chooser` (alias `portfolioChooser`, so it wins
   over the shell widget), parameters `title`, `description`, `indexUrl` (default `PortfolioIndex.json` next to
