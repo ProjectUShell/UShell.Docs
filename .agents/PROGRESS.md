@@ -855,6 +855,19 @@ Decisions of the user:
   the table module); 4 undo/redo, checks (unknown workspace / scope / use case, unreachable use case), JSON view,
   starting templates.
 
+### Sign-in of shell and designer (2026-12-22) - waiting for review
+
+- Shell (committed, ReactFrontend d1b669d): `authentication/signIn.ts` (ways to sign in, sign-in requests of the
+  user menu), `SignInPanel` (one way: the page of the server right away; several: a choice; pages that refuse
+  frames: a popup window), `SignInDialog` (user menu), `LogonPage` (on a protected page); after signing in the
+  start page with the full menu (before, the shell stayed on `/login`, the iframe was lost when the token arrived).
+- Designer: the preview sends the token sources the server adds to the delivered portfolio
+  (`ushell-preview-sign-in`, without secrets); the sign-in section of the portfolio shows them; checks warn about
+  client secrets and signing keys in the portfolio; issue mode `OAUTH_IMPLICIT_FLOW` (also in
+  UShell.PortfolioDescription js).
+- Providers with a client secret (Google, ...) belong in the user management of UniversalBFF
+  (`sec.OAuthProxyTargets`, needs an existing `TenantUid`; `IntrospectorParamsJson` is not evaluated, `{ }`).
+
 ### Z3.4 (2026-12-22): undo, checks, JSON view, templates - committed (ReactFrontend 5afeb42)
 
 - Designer: undo / redo in `App.tsx` (history of texts per open file, steps after 800 ms pause, 200 at
