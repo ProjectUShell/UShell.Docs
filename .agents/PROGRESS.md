@@ -64,6 +64,9 @@ UniversalBFF = `KornSW/UniversalBFF`, consumed only via NuGet. Never change it; 
 | B-08 | `UniversalBFF.AspHost` 1.1.1 pulls vulnerable packages (`Microsoft.AspNetCore.Authentication.Negotiate` 10.0.8, `Microsoft.OpenApi` 2.4.1, `System.Security.Cryptography.Pkcs` 9.x); the demo overrides them directly |
 | B-09 | `RegisterUjmwServiceEndpoint` registers the service as DI singleton **per contract type**: two modules with the same contract (e.g. FUSE `ISchemaProvider`) share one instance -> every `/{module}/api/v1/store/GetSchemaRoot` answers with the schema registered last (also the User Management!). Needs a keyed registration per route. Demo workaround: module-specific schema contracts |
 | B-10 | Proposal: a file store module for all products on top of `IAfsRepository` (AbstractFileSystem), with permissions per record; today every module registers its own endpoint | step 6.3-5 |
+| B-12 | `ModuleRegistrar.GetPortfolioDescription` always returns the portfolio `default`, also when the requested one exists (`_PortfoliosPerName["default"]`) | Z4.1, `/Test.portfolio.json` answers "U-Shell Demo" |
+| B-13 | `ModuleRegistrar.GetPortfolioIndex` is a fixed list with one entry "Default" (`//TODO: reicht nicht`); the right entries (`_PortfolioEntries`: title, url, tags from the meta attributes) are built in `ModuleRegistrar.Init` but never used | Z4.1 / Z5 |
+| B-14 | Portfolio files are read once at the start from the output directory (`FileBasedProductDefinitionProvider`, `_PortfoliosPerName`): a portfolio saved at runtime (designer) is never seen; proposal: a file based provider that rereads (or watches) a configurable folder | Z4.1 |
 | B-11 | `ciDescriptionUrl` of a portfolio never reaches the browser: `FileBasedProductDefinitionProvider` copies only title, logos, modules and landing workspace, `ProductDefinition` has no field for it. Also lost: `LegalContactMdUrl`, `UserAgreementMdUrl`, `UserAgreementVersion`, `ApplicationScope` of the file | Z2 check, running host answers `null` |
 
 ## Step 6 - CommonComponents: improve, customizing, new components (2026-12-19, in progress)
@@ -719,6 +722,35 @@ Order: Z1 -> Z2 -> Z3, because the designer can only offer modules and templates
 | Z3.2 | Portfolio editor with preview | done (2026-12-21) |
 | Z3.3 | Module editor: workspaces, menu, commands, modules with parameters, layouts of tables and forms, links | done (2026-12-21) |
 | Z3.4 | Undo, checks (missing targets), JSON view, starting templates | done (2026-12-22) |
+
+## Additions Z4-Z5 (plan approved by the user on 2026-12-22)
+
+| Step | Topic | Status |
+|---|---|---|
+| Z4.1 | DemoApp: folder `Descriptions` delivered as it is on the disk (portfolios with the sign-in of the server, portfolio index, modules, CI) | done, waiting for review (2026-12-22) |
+| Z4.2 | DemoApp: file service of the designer (`/api/files`) on that folder; designer build under `/designer/` hosted by the DemoApp | open |
+| Z5 | Portfolio chooser as CC standard module (`portfolio-chooser`), switching portfolios in the shell (`.json` named twice today) | open |
+| Z4.3 | ModelDesigner (own repo, own branch): logic out of the WinForms app into a library, HTTP API, frontend without WebView2, base path, `AddModelDesigner`/`UseModelDesigner` with the paths of the host; option: generated project uses the in-memory `LocalRepository` (fusefx-repositorycontract) instead of EF | open |
+| Z4.4 | DemoApp: new domain project (inventory) whose model is built with the hosted ModelDesigner | open |
+
+Decisions of the user (2026-12-22):
+- "Local repo of FUSE" means the in-memory `LocalRepository` of fusefx-repositorycontract.
+- Builds of designer and ModelDesigner come into the DemoApp by a build script into a git-ignored folder (later: BFF).
+- The preview of the hosted designer uses the dev shell on port 3000 (the NuGet bundle 3.2 has no preview mode).
+- Order: Z4.1, Z4.2, Z5, Z4.3, Z4.4. Google sign-in postponed.
+
+### Z4.1 (2026-12-22): descriptions folder of the demo - waiting for review
+
+- `DemoApp.Host/DescriptionsFolder.cs` (middleware before UniversalBFF): `/{name}.portfolio.json` = file of
+  `Descriptions/` + sign-in fields of the server answer (`primaryUiTokenSourceUid`, `authenticatedAccess`,
+  `anonymousAccess`, `authTokenConfigs`; the rest of the answer is the portfolio `default`, B-12); module names
+  `depot` -> `depot/module.json`; `/portfolioindex.json` from the folder (label = title, tags from `portfolioTags`);
+  other `.json` and pictures of the folder read-only; safe paths (segments, no `..`, stays inside the folder).
+- `default.portfolio.json` / `default.ci.json` moved to `Descriptions/`; the build copies the portfolios to the output
+  root (UniversalBFF needs `default.portfolio.json` there). `PortfolioCiDescription` stays for files in the output
+  directory (the user's own test files stay where they are).
+- Checked over HTTP: index, merge with sign-in, CI, old files, server modules, path safety (falls through to the
+  SPA), a portfolio created and changed at runtime counts at once; shell 3000 gets everything through its proxy.
 
 Decisions of the user:
 - The template (structure) stands in the CI description next to look and color; template and look are independent. Before
