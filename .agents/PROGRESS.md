@@ -730,8 +730,34 @@ Order: Z1 -> Z2 -> Z3, because the designer can only offer modules and templates
 | Z4.1 | DemoApp: folder `Descriptions` delivered as it is on the disk (portfolios with the sign-in of the server, portfolio index, modules, CI) | done (2026-12-22) |
 | Z4.2 | DemoApp: file service of the designer (`/api/files`) on that folder; designer build under `/designer/` hosted by the DemoApp | done (2026-12-22) |
 | Z5 | Portfolio chooser as CC standard module (`portfolio-chooser`), switching portfolios in the shell (`.json` named twice today) | done (2026-12-22) |
-| Z4.3 | ModelDesigner (own repo, own branch): logic out of the WinForms app into a library, HTTP API, frontend without WebView2, base path, `AddModelDesigner`/`UseModelDesigner` with the paths of the host; option: generated project uses the in-memory `LocalRepository` (fusefx-repositorycontract) instead of EF | done, waiting for review (2026-12-22) |
-| Z4.4 | DemoApp: new domain project (inventory) whose model is built with the hosted ModelDesigner | open |
+| Z4.3 | ModelDesigner (own repo, own branch): logic out of the WinForms app into a library, HTTP API, frontend without WebView2, base path, `AddModelDesigner`/`UseModelDesigner` with the paths of the host; option: generated project uses the in-memory `LocalRepository` (fusefx-repositorycontract) instead of EF | done (2026-12-22) |
+| Z4.4 | DemoApp: new domain project (inventory) whose model is built with the hosted ModelDesigner | moved to V5 |
+
+## Connecting the components V1-V5 (plan section "Verbindung der Komponenten", approved by the user on 2026-12-22)
+
+Goal of the user: a Web API project with the BFF plus a project for the own logic; start in a designer mode (one
+app, only the BFF is started, with portfolio designer and model designer as menu entries); the model designer
+writes the model and its code into the logic project; the portfolio designer edits the portfolios and modules
+(as files of the own project) and binds the generated data stores; started normally, the shell shows the designed
+portfolio.
+
+| Step | Topic | Status |
+|---|---|---|
+| V1 | PortfolioDescription: `IPortfolioRepository` (the `DesignerStore` of the designer in .NET), `FilePortfolioRepository`, `FilePortfolioService` (live), `portfolioTags` | done, waiting for review (2026-12-22) |
+| V2 | UniversalBFF (new branch `modernization`): option "Rapid Development Portfolio" - file repo/service from V1, designer interface, builds of both designers and of the new shell embedded, portfolio with both designers as menu entries (pages in a workspace) | open |
+| V3 | ModelDesigner in the BFF: scan the projects of the solution, choose the target project, generate several stores (EF, SQL, in-memory), the BFF chooses which one is used | open |
+| V4 | Portfolio designer: offer the generated data stores as data sources | open |
+| V5 | DemoApp on this path; inventory project as the run through it (was Z4.4) | open |
+
+Decisions of the user (2026-12-22):
+- Z4.4 moves to V5.
+- UniversalBFF may now be changed, on a new branch `modernization` (from `kornsw-master`); the DemoApp gets it as
+  locally packed NuGet packages in a git-ignored folder.
+- The portfolio repo is the .NET counterpart of `DesignerStore`; the files are plain files in a folder of the own
+  project (resources cannot be written).
+- Only the BFF is started: it serves both designers (pages in a workspace are fine; both stay standalone apps;
+  module federation is optional).
+- Consequence: the preview of the portfolio designer uses the new shell served by the BFF, not the dev shell on 3000.
 
 Decisions of the user (2026-12-22):
 - "Local repo of FUSE" means the in-memory `LocalRepository` of fusefx-repositorycontract.
@@ -739,7 +765,30 @@ Decisions of the user (2026-12-22):
 - The preview of the hosted designer uses the dev shell on port 3000 (the NuGet bundle 3.2 has no preview mode).
 - Order: Z4.1, Z4.2, Z5, Z4.3, Z4.4. Google sign-in postponed.
 
-### Z4.3 (2026-12-22): ModelDesigner as library and hosted - waiting for review
+### V1 (2026-12-22): portfolio repository and file-based portfolio service - waiting for review
+
+Repo UShell.PortfolioDescription (.NET only).
+- `PortfolioDescription/IPortfolioRepository.cs` (shared, also net48): interface + `DescriptionFile`,
+  `DescriptionFileInfo` (+ `KindOf`), `DescriptionFileKind`, `PortfolioRepositoryError` (400/404/409),
+  `PortfolioRepositoryException`.
+- `PortfolioHosting.Mvc/FilePortfolioRepository.cs`: C# port of `ushell-designer/server/fileStore.js` (same as the
+  first try in `UShell.DemoApp/.../DesignerHosting.cs`).
+- `PortfolioHosting.Mvc/FilePortfolioService.cs`: `IPortfolioService` on a folder, read on every call (fixes B-12 to
+  B-14 for hosts that use it); typed like every portfolio service (the C# classes know all fields of the js types,
+  checked; missing fields are delivered with the C# defaults, as with the other services); the index reads title and
+  tags as they are in the file (no class defaults like the title 'Web-Frontend'). Controller unchanged.
+- First draft had an `IPortfolioJsonSource` (controller sends the stored JSON); dropped on request of the user (the
+  service alone does the work).
+- New field `portfolioTags` (C# `PortfolioDescription.PortfolioTags`, js `portfolioTags`): tags for the index.
+- Tests: `FilePortfolioTests` (5: repo create/save/versions/conflicts, rename/trash/pictures, refused paths, service
+  live/index/names/modules, controller over TestServer). Test project: TestHost 10.0.0 (8.0.0 fails on net10 with
+  System.Text.Json output), framework reference ASP.NET Core.
+- Builds: net10, net8, net48 (shared code is C# 7.3-safe). There is no net6 project (folder `PortfolioHosting.Mvc.net6.0`
+  holds only `obj`).
+- Found, not changed: `PortfolioExtensionsTests.LoadAggregatedModuleDescription_HandlesHttpErrorAndInvalidJson` fails
+  already on the last commit (expects 1 workspace, gets 2).
+
+### Z4.3 (2026-12-22): ModelDesigner as library and hosted - committed
 
 Repo `F:\dev\SmartStandards\FUSE-fx.ModelDesigner`, branch `modernization` (from `master`; `.github/` there is not ours).
 - New `FUSE-fx.ModelDesigner.Core` (net10.0): `ModelDesignerService` (the logic of `SchemaEditor.cs`, per instance),
